@@ -1,6 +1,10 @@
 common --downloader_config=third_party/zig-downloader.cfg
 common --symlink_prefix=.bazel-
 common --nosandbox_default_allow_network
+common --remote_header=Bazel-Cache-Repository=tbhb-dev/awerk
+common --noremote_upload_local_results
+common:ci --remote_timeout=30
+common:ci --remote_retries=1
 common:ci --announce_rc
 test --test_output=errors
 test --test_timeout=60,180,300,900

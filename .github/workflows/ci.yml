@@ -21,6 +21,7 @@ jobs:
   checks:
     name: Build and test
     runs-on: ubuntu-26.04
+    environment: ${{ (github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && 'cache' || '' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -28,13 +29,21 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab  # 0.19.2
+      - name: Configure the shared Bazel cache
+        uses: ./.github/actions/remote-cache
+        with:
+          cache-url: ${{ secrets.BAZEL_CACHE_URL }}
+          tailnet-key: ${{ secrets.TS_CI_AUTHKEY }}
+          main-token: ${{ github.event_name != 'pull_request' && secrets.BAZEL_CACHE_TOKEN || '' }}
+          pr-token: ${{ github.event_name == 'pull_request' && secrets.BAZEL_CACHE_PR_TOKEN || '' }}
+      # Start a new disk cache so the first main build uploads its results.
       - name: Restore the Linux disk cache
         id: cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ~/.cache/awerk-bazel-disk
-          key: awerk-bazel-disk-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
-          restore-keys: awerk-bazel-disk-${{ runner.os }}-${{ runner.arch }}-
+          key: awerk-bazel-disk-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: awerk-bazel-disk-v2-${{ runner.os }}-${{ runner.arch }}-
       - name: Choose whether to use affected targets
         id: plan
         env:
