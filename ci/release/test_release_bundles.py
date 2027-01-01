@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from bundle import PLATFORMS, PROGRAMS, pack
+from bundle import PLATFORMS, PROGRAMS, pack, verify
 
 
 class ReleaseBundlesTest(unittest.TestCase):
@@ -29,6 +29,7 @@ class ReleaseBundlesTest(unittest.TestCase):
             first, second = root / "first", root / "second"
             pack(root, license_file, first, PLATFORMS)
             pack(root, license_file, second, tuple(reversed(PLATFORMS)))
+            verify(root, license_file, first, PLATFORMS)
             checksums = []
             for platform in sorted(PLATFORMS):
                 with self.subTest(platform=platform):
@@ -56,3 +57,31 @@ class ReleaseBundlesTest(unittest.TestCase):
                 (first / "SHA256SUMS").read_text(encoding="ascii").splitlines(),
                 checksums,
             )
+
+    def test_rejects_incomplete_or_changed_linux_bundle(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            license_file = root / "LICENSE"
+            license_file.write_bytes(b"License\n")
+            platform = "linux_amd64"
+            for name in PROGRAMS:
+                (root / name).mkdir()
+                (root / name / f"{name}-{platform}").write_bytes(name.encode())
+
+            destination = root / "release"
+            pack(root, license_file, destination, (platform,))
+            license_file.write_bytes(b"Changed\n")
+            with self.assertRaisesRegex(ValueError, "content mismatch for LICENSE"):
+                verify(root, license_file, destination, (platform,))
+
+            license_file.write_bytes(b"License\n")
+            (root / "awerkup" / f"awerkup-{platform}").write_bytes(b"")
+            pack(root, license_file, destination, (platform,))
+            with self.assertRaisesRegex(ValueError, "invalid archive member awerkup"):
+                verify(root, license_file, destination, (platform,))
+
+            target = destination / f"awerk-{platform}.tar.gz"
+            with tarfile.open(target, "w:gz") as archive:
+                archive.add(license_file, arcname="LICENSE")
+            with self.assertRaisesRegex(ValueError, "unexpected archive members"):
+                verify(root, license_file, destination, (platform,))
