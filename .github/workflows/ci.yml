@@ -60,19 +60,21 @@ jobs:
           build: "true"
       - name: Build and test
         env:
+          # Only main saves the disk cache. Include shared hits for readers without remote access.
+          OUTPUTS: --remote_download_outputs=${{ github.event_name == 'push' && 'all' || 'minimal' }}
           TARGETS: ${{ steps.affected.outputs.file }}
           FALLBACK: ${{ steps.affected.outputs.all }}
         run: |
           if [[ $FALLBACK == false && -n $TARGETS && -s $TARGETS ]]; then
-            bazel build --config=ci --disk_cache="$HOME/.cache/awerk-bazel-disk" --skip_incompatible_explicit_targets --target_pattern_file="$TARGETS"
+            bazel build --config=ci "$OUTPUTS" --disk_cache="$HOME/.cache/awerk-bazel-disk" --skip_incompatible_explicit_targets --target_pattern_file="$TARGETS"
             status=0
-            bazel test --config=ci --disk_cache="$HOME/.cache/awerk-bazel-disk" --skip_incompatible_explicit_targets --target_pattern_file="$TARGETS" || status=$?
+            bazel test --config=ci "$OUTPUTS" --disk_cache="$HOME/.cache/awerk-bazel-disk" --skip_incompatible_explicit_targets --target_pattern_file="$TARGETS" || status=$?
             if ((status != 4)); then
               exit "$status"
             fi
           fi
-          bazel build --config=ci --disk_cache="$HOME/.cache/awerk-bazel-disk" //...
-          bazel test --config=ci --disk_cache="$HOME/.cache/awerk-bazel-disk" //...
+          bazel build --config=ci "$OUTPUTS" --disk_cache="$HOME/.cache/awerk-bazel-disk" //...
+          bazel test --config=ci "$OUTPUTS" --disk_cache="$HOME/.cache/awerk-bazel-disk" //...
       - run: bazel run //:gazelle_go -- -mode=diff
       - name: Save the Linux disk cache
         if: github.event_name == 'push' && steps.cache.outputs.cache-hit != 'true'
