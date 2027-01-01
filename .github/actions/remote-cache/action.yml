@@ -1,0 +1,171 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+# Adapted from the shared Linux cache setup. CI manages its disk cache separately.
+name: Use the shared Bazel cache
+description: Configure Linux builds to read the shared cache and allow trusted builds to write.
+
+inputs:
+  cache-url:
+    description: >-
+      The address of the remote cache in the private network. Without it, the
+      job builds without the remote cache.
+    required: false
+    default: ""
+  tailnet-key:
+    description: >-
+      The key that lets the job join the private network. It reaches the cache
+      and nothing else.
+    required: false
+    default: ""
+  main-token:
+    description: >-
+      The repository's main token, used on a push to main and in a merge
+      queue run. Pass an empty value where the job can't read it.
+    required: false
+    default: ""
+  pr-token:
+    description: >-
+      The org's PR token, used on a pull request, which reads main's results
+      and uploads none.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # A job that can't join goes on without the remote cache. It accepts no
+    # connections and keeps its own DNS. The action itself passes
+    # --accept-routes, and Tailscale refuses that option twice.
+    - name: Join the private network
+      id: join
+      if: runner.os == 'Linux' && inputs.cache-url != '' && inputs.tailnet-key != ''
+      continue-on-error: true
+      uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c  # v4.4.0
+      with:
+        authkey: ${{ inputs.tailnet-key }}
+        # Tailnet Lock needs a folder for its state.
+        statedir: /tmp/tailscale-state/
+        args: --shields-up --accept-dns=false
+        timeout: 30s
+        retry: "2"
+        log-mode: quiet
+
+    - name: Use the remote cache
+      shell: bash
+      env:
+        CACHE_URL: ${{ inputs.cache-url }}
+        JOINED: ${{ steps.join.outcome }}
+        # The expressions pick the token before the shell starts, so a token
+        # the event doesn't use never reaches it. The main token is bound to
+        # this repository's main namespace in the cache and goes with no
+        # pull request header; the PR token goes with one. An expression
+        # compares text without case, so the shell checks a push's ref
+        # exactly and drops the token for any branch but `main`.
+        TOKEN: >-
+          ${{
+            (github.event_name == 'merge_group' || github.event_name == 'push')
+            && inputs.main-token
+            || github.event_name == 'pull_request' && inputs.pr-token
+            || ''
+          }}
+        PULL_REQUEST_HEADER: ${{ github.event_name == 'pull_request' && github.event.pull_request.number || '' }}
+        EVENT: ${{ github.event_name }}
+        REF: ${{ github.ref }}
+      run: |
+        if [[ "${EVENT}" == "push" && "${REF}" != "refs/heads/main" ]]; then
+          TOKEN=""
+        fi
+        if [[ -z "${TOKEN}" ]]; then
+          echo "::notice::no cache token for this ${EVENT} run; building without the remote cache"
+          exit 0
+        fi
+        if [[ "${JOINED}" == "skipped" ]]; then
+          echo "::notice::this job doesn't use the remote cache"
+          exit 0
+        fi
+        # Bazel prints its options, and these logs are public. GitHub masks the
+        # address, which is a secret, but not the host alone.
+        host="${CACHE_URL#*://}"
+        host="${host%%[:/]*}"
+        echo "::add-mask::${host}"
+        # The log is public, so this has no address.
+        times='first byte after %{time_starttransfer} s, %{size_download} bytes in %{time_total} s\n'
+        if [[ "${JOINED}" != "success" ]] ||
+          ! curl --silent --fail --max-time 10 --retry 2 --output /dev/null \
+            --write-out "health: ${times}" "${CACHE_URL}/healthz"; then
+          echo "::warning::the remote cache can't be reached; building without it"
+          exit 0
+        fi
+        # Some of GitHub's machines never get a direct connection. A relay carries
+        # their traffic, and that's too slow for a build. The ping stops at the
+        # first direct answer. The log is public, so its output stays out.
+        path="$(tailscale ping --c 5 --timeout 3s "${host}" 2>&1)" || true
+        if [[ "${path}" == *"direct connection not established"* ]]; then
+          echo "::warning::no direct connection to the remote cache; building without it"
+          exit 0
+        elif [[ "${path}" != *"pong from"* ]]; then
+          echo "::notice::can't tell whether the connection to the remote cache is direct"
+        fi
+        dir="${RUNNER_TEMP}/bazel-cache"
+        mkdir -p "${dir}"
+        chmod 700 "${dir}"
+        (umask 077 && printf '%s' "${TOKEN}" > "${dir}/token")
+        # Many jobs share the line to the cache. When it's far too slow, a
+        # build with the cache takes longer than one without it. A short answer
+        # is fast even then, so download a blob of 1 MiB first. Several jobs start at
+        # once and share the line, so a larger blob would fail on a free one.
+        # It's all zeros, and a trusted job that finds it missing uploads it.
+        (umask 077 && printf 'header = "Authorization: Bearer %s"\n' "${TOKEN}" > "${dir}/curl")
+        if [[ -n "${PULL_REQUEST_HEADER}" ]]; then
+          printf 'header = "Bazel-Cache-Pull-Request: %s"\n' \
+            "${GITHUB_REPOSITORY}/${PULL_REQUEST_HEADER}" >> "${dir}/curl"
+        fi
+        zeros() {
+          curl --config "${dir}/curl" --silent --fail --output /dev/null \
+            --write-out "1 MiB: ${times}" "$@" \
+            "${CACHE_URL}/cas/30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58"
+        }
+        failed=0
+        zeros --max-time 3 || failed=$?
+        # Soon after joining, a first download can stall, even on a free line.
+        # The second one gets longer, because on a busy line, a wait costs a job
+        # less than going without the cache. A machine that needs more than 5
+        # seconds for 1 MiB is too slow for a build.
+        if [[ "${failed}" == 28 ]]; then
+          failed=0
+          zeros --max-time 5 || failed=$?
+        fi
+        if [[ "${failed}" == 22 && -z "${PULL_REQUEST_HEADER}" ]]; then  # The server doesn't have it yet.
+          failed=0
+          head -c 1048576 /dev/zero > "${dir}/zeros"
+          zeros --max-time 20 --upload-file "${dir}/zeros" || failed=$?
+          [[ "${failed}" != 0 ]] || zeros --max-time 3 || failed=$?
+        fi
+        if [[ "${failed}" != 0 ]]; then
+          rm -rf "${dir}"
+          echo "::warning::the remote cache is too slow or refused the token (curl error ${failed})"
+          exit 0
+        fi
+        cat > "${dir}/credential-helper" <<'HELPER'
+        #!/bin/sh
+        cat >/dev/null
+        printf '{"headers":{"Authorization":["Bearer %s"]}}\n' "$(cat "$(dirname "$0")/token")"
+        HELPER
+        chmod 700 "${dir}/credential-helper"
+        {
+          # An existing ~/.bazelrc may end without a newline; start a new line
+          # so the first flag does not fuse onto its last one.
+          echo
+          echo "common --remote_cache=${CACHE_URL}"
+          echo "common --credential_helper=${host}=${dir}/credential-helper"
+          if [[ -n "${PULL_REQUEST_HEADER}" ]]; then
+            # A pull request only reads. Its results would help nobody but its
+            # own next push, and each test waits until its result is sent.
+            echo "common --remote_header=Bazel-Cache-Pull-Request=${GITHUB_REPOSITORY}/${PULL_REQUEST_HEADER}"
+            echo "common --noremote_upload_local_results"
+          else
+            echo "common:ci --remote_upload_local_results"
+          fi
+        } >> "${HOME}/.bazelrc"

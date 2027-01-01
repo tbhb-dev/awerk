@@ -193,6 +193,7 @@ nohup
 nolint
 nometric
 nonblank
+noremote
 nosandbox
 nosniff
 NOSYSTEM
@@ -304,6 +305,8 @@ sqlitetest
 SQLSTATE
 srcs
 sshkey
+starttransfer
+statedir
 stdlib
 stdr
 strfmt
@@ -313,6 +316,7 @@ subsec
 svid
 synctest
 SZOMB
+tailnet
 tbhb
 tbhb's
 tbhbdev
