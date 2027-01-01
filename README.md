@@ -54,6 +54,6 @@ The release workflow builds a Linux AMD64 archive on request. It contains `awerk
 | --- | --- |
 | macOS on Apple silicon | Server and worker |
 | Linux AMD64 | Server and worker |
-| Windows AMD64 | Worker only |
+| Windows AMD64 | Server and worker |
 | Linux ARM64 | Later, outside CI |
 | Windows ARM64 | Later, outside CI |
