@@ -19,12 +19,8 @@ docs/.cache/
 dist/
 __pycache__/
 /sdk/ts/src/*/gen.ts
-/design/packages/tokens/extension/
-/design/packages/tokens/radix/
-/design/packages/tokens/tokens.css
-/design/packages/tokens/tokens.json
-/design/packages/tokens/values.json
-/design/packages/tokens/values.mjs
-/design/packages/ui/line-overview/layout.json
 /api/openapi.yaml
 /api/*/v1/openapi.yaml
+/design/afakt/*/*
+!/design/afakt/*/BUILD.bazel
+!/design/afakt/*/package.json

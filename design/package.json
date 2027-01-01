@@ -1,8 +1,10 @@
 {
-  "name": "@afakt/design",
+  "name": "@awerk/design",
   "private": true,
   "type": "module",
   "dependencies": {
+    "@afakt/tokens": "workspace:*",
+    "@afakt/ui": "workspace:*",
     "@headless-tree/core": "1.8.1",
     "@headless-tree/react": "1.8.1",
     "@iconify-icons/material-icon-theme": "2.0.10",

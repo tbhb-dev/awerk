@@ -15,8 +15,9 @@ export default {
   // Readiness of a component, one per story file: draft, experimental, preview, stable or deprecated.
   // Story roles: example renders a docs-site example; test-case is a variant for tests only.
   tags: Object.fromEntries(['draft', 'experimental', 'preview', 'stable', 'deprecated', 'example', 'test-case'].map(tag => [tag, {}])),
+  staticDirs: ['../public'],
   stories: [
-    '../packages/ui/**/*.stories.tsx',
+    '../afakt/ui/**/*.stories.tsx',
   ],
   addons: [
     {
@@ -31,8 +32,8 @@ export default {
     // styles.css comes first, because package.json publishes styles.ts under that name.
     config.resolve.alias = {
       ...config.resolve.alias,
-      "@afakt/ui/styles.css": new URL("../packages/ui/styles.ts", import.meta.url).pathname,
-      ...Object.fromEntries(["ui","fixtures","tokens"].map(name => ["@afakt/"+name, new URL("../packages/"+name, import.meta.url).pathname])),
+      "@afakt/ui/styles.css": new URL("../afakt/ui/styles.ts", import.meta.url).pathname,
+      ...Object.fromEntries(["ui","fixtures","tokens"].map(name => ["@afakt/"+name, new URL("../afakt/"+name, import.meta.url).pathname])),
     }
     // Linked files (token JSON and diagrams) open as files, never as data: URLs, which browsers refuse to navigate to.
     config.build = { ...(config.build ?? {}), assetsInlineLimit: 0 }

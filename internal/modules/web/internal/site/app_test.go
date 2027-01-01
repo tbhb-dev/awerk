@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"regexp"
+	"strings"
 	"testing"
 )
 
@@ -22,6 +23,13 @@ func TestApp(t *testing.T) {
 	send := func(method, path string) *httptest.ResponseRecorder {
 		return ask(t.Context(), listener, sent{method, path, host, nil, nil})
 	}
+	license := send(http.MethodGet, "/OFL.txt")
+	if license.Code != http.StatusOK || license.Header().Get("Content-Type") != "text/plain; charset=utf-8" ||
+		license.Header().Get("Cache-Control") != "no-cache" ||
+		!strings.Contains(license.Body.String(), "SIL OPEN FONT LICENSE") {
+		t.Errorf("/OFL.txt: %d %v", license.Code, license.Header())
+	}
+
 	page := send(http.MethodGet, "/").Body.String()
 
 	// The policy refuses a script or a style inside the page.

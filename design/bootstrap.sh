@@ -5,5 +5,5 @@
 set -eu
 
 cd "$(dirname "$0")/.."
-pnpm install --frozen-lockfile
 sh design/generate.sh
+pnpm install --frozen-lockfile

@@ -1,9 +1,8 @@
 packages:
   - design
+  - design/afakt/*
   - api
   - design/packages/tokens
-  - design/toolchain/tokens
-  - design/toolchain/layout
   - design/packages/ui
   - design/packages/fixtures
   - docs/packages/starlight-as-markdown

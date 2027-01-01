@@ -6,7 +6,6 @@
     "**/node_modules/**",
     "design/packages/**",
     "docs/packages/**",
-    "design/toolchain/**",
     "**/dist/**",
     "docs/.astro/**",
     ".vale/**",
