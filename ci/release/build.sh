@@ -13,6 +13,7 @@ case "$system:$arch" in
   Linux:x86_64) native=linux_amd64 ;;
   Linux:aarch64|Linux:arm64) native=linux_arm64 ;;
   Darwin:arm64) native=darwin_arm64 ;;
+  MINGW*:aarch64|MSYS*:aarch64|MINGW*:arm64|MSYS*:arm64) native=windows_arm64 ;;
   MINGW*:x86_64|MSYS*:x86_64) native=windows_amd64 ;;
   *) native= ;;
 esac
@@ -30,7 +31,7 @@ for platform; do
   suffix=
   case "$platform" in
     linux_amd64|linux_arm64|darwin_arm64) ;;
-    windows_amd64) suffix=.exe ;;
+    windows_amd64|windows_arm64) suffix=.exe ;;
     *) echo "Unknown release platform: $platform" >&2; exit 1 ;;
   esac
   bazel build --config=ci --remote_download_outputs=toplevel --stamp \

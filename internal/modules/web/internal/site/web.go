@@ -60,8 +60,9 @@ func (s site) answer(writer http.ResponseWriter, request *http.Request, route ht
 		route.ServeHTTP(writer, request)
 	case found:
 		writer.Header().Set("Content-Type", contentType(name))
-		// Another version of this file gets another name, so a browser can keep it.
-		writer.Header().Set("Cache-Control", "max-age=31536000, immutable")
+		if strings.HasPrefix(name, "/assets/") {
+			writer.Header().Set("Cache-Control", "max-age=31536000, immutable")
+		}
 		_, _ = writer.Write(asset)
 	default:
 		writer.Header().Set("Content-Type", "text/html; charset=utf-8")

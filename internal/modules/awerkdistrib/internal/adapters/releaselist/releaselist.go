@@ -62,7 +62,7 @@ type entry struct {
 func check(listed release.Release) error {
 	wrong := func(field string) error { return fmt.Errorf("%w: %s", errRelease, field) }
 	// The platforms that ci/release/bundle.py packs.
-	names := []string{"linux_amd64", "linux_arm64", "darwin_arm64", "windows_amd64"}
+	names := []string{"linux_amd64", "linux_arm64", "darwin_arm64", "windows_amd64", "windows_arm64"}
 
 	for field, missing := range map[string]bool{
 		"version": listed.Version == "", "commit": !commitForm.MatchString(listed.Commit),
