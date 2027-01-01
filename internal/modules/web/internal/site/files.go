@@ -24,7 +24,7 @@ var (
 	errType   = errors.New("the web app has a file of a type that the listener doesn't know")
 )
 
-// site is what a browser can load. The names of the assets have a hash of what's in them.
+// site is what a browser can load. Only files under /assets/ have a hash in their name.
 type site struct {
 	page   []byte
 	assets map[string][]byte // By their path below the address, such as /assets/index-DF9vomAn.js.
@@ -104,6 +104,8 @@ func next(archive *tar.Reader) (string, []byte, error) {
 // had. The system's own list of types differs from one computer to the next.
 func contentType(name string) string {
 	switch path.Ext(name) {
+	case ".txt":
+		return "text/plain; charset=utf-8"
 	case ".svg":
 		return "image/svg+xml"
 	case ".css":
