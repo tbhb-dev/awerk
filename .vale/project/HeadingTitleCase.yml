@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+extends: capitalization
+# yamllint disable-line rule:line-length
+message: "AI formatting: this heading uses Title Case. AI chatbots default to capitalizing all main words in headings. Use sentence case instead."
+level: warning
+scope: heading
+match: $sentence
+style: AP
+# A threat model label before a colon, such as "Phase 1: ", "R1: " or
+# "TA1: ", isn't part of the heading's sentence. The check starts after it, so
+# the next word takes a capital: "Phase 1: Business context". Other labels,
+# such as "Level 1: containers", stay part of the sentence.
+prefix: '^(?:Phase|R|TA) ?\d+(?: to (?:Phase|R|TA) ?\d+)?: '
+exceptions:
+  - awerk
+  - Bazel
+  - API
+  - CLI
+  - SDK
+  - TypeScript
+  - "(?-i)[A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*"

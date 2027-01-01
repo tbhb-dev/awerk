@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+post:
+  operationId: reportWorker
+  summary: Report a worker's state.
+  description: >-
+    Only a higher run or a higher sequence in the same run can replace the saved report. A report never creates or
+    renames a worker.
+  requestBody:
+    required: true
+    description: The worker's current state.
+    content:
+      application/json:
+        schema: {$ref: ../schemas/WorkerReport.yaml}
+  responses:
+    '204':
+      description: The report was processed.
+    '400':
+      $ref: ../../../common/v1/responses/Problem.yaml
+      description: 'InvalidRequest: the report is malformed or exceeds 64 KiB.'
+    '401':
+      $ref: ../../../common/v1/responses/Problem.yaml
+      description: 'InvalidCertificate: the connection needs a certificate of a worker that works now.'
+    '403':
+      $ref: ../../../common/v1/responses/Problem.yaml
+      description: 'WorkerRemoved: somebody removed this worker.'
+    '409':
+      $ref: ../../../common/v1/responses/Problem.yaml
+      description: 'RunSuperseded: a newer run of this worker has reported.'
+    '503':
+      description: >-
+        WorkersUnavailable: worker reports aren't available on this server. DatabaseUnavailable: the server
+        couldn't save or answer the report.
+      content:
+        application/problem+json:
+          schema: {$ref: ../../../common/v1/schemas/Error.yaml}
+        text/plain:
+          schema: {$ref: ../../../common/v1/schemas/ServerStopping.yaml}
+    default: {$ref: ../../../common/v1/responses/Problem.yaml}
+  x-awerk-audit:
+    records: []
+    why: >-
+      Reports update the worker's live state and return no secret value or credential, so they write no ledger
+      record.

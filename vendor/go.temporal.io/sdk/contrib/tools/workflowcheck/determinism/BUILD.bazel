@@ -1,0 +1,17 @@
+load("//:vendor.bzl", "vendored_library")
+
+vendored_library(
+    name = "determinism",
+    srcs = [
+        "checker.go",
+        "ident_refs.go",
+        "reason.go",
+    ],
+    importmap = "go.tbhb.dev/awerk/vendor/go.temporal.io/sdk/contrib/tools/workflowcheck/determinism",
+    importpath = "go.temporal.io/sdk/contrib/tools/workflowcheck/determinism",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//vendor/golang.org/x/tools/go/analysis",
+        "//vendor/golang.org/x/tools/go/types/typeutil",
+    ],
+)

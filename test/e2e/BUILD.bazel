@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_test")
+
+repo_files()
+
+go_test(
+    name = "commands_test",
+    srcs = ["commands_test.go"],
+    data = [
+        "//cmd/awerk",
+        "//cmd/awerk-release",
+        "//cmd/awerk-server",
+        "//cmd/awerk-worker",
+        "//cmd/awerkup",
+    ],
+    env = {
+        "AWERK_CLI_TEST_BINARY": "$(rootpath //cmd/awerk)",
+        "AWERK_RELEASE_TEST_BINARY": "$(rootpath //cmd/awerk-release)",
+        "AWERK_SERVER_TEST_BINARY": "$(rootpath //cmd/awerk-server)",
+        "AWERK_UP_TEST_BINARY": "$(rootpath //cmd/awerkup)",
+        "AWERK_WORKER_TEST_BINARY": "$(rootpath //cmd/awerk-worker)",
+    },
+    rundir = ".",
+)

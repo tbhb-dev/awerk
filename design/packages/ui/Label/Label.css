@@ -1,0 +1,8 @@
+.rx-label {
+  font-weight: var(--afakt-font-weight-semibold);
+  cursor: pointer;
+}
+.rx-label:hover,
+.rx-label[data-preview-hover] {
+  text-decoration: underline;
+}

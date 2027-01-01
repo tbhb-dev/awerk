@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+name: Cancel closed pull request runs
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  ci:
+    name: Cancel CI
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    concurrency:
+      group: ci-refs/pull/${{ github.event.pull_request.number }}/merge
+      cancel-in-progress: true
+    steps:
+      - name: Report cancellation of the older CI run
+        run: echo "Requested cancellation."
+
+  previews-build:
+    name: Cancel preview build
+    if: >-
+      github.repository == 'tbhb-dev/awerk' &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    concurrency:
+      group: previews-build-refs/pull/${{ github.event.pull_request.number }}/merge
+      cancel-in-progress: true
+    steps:
+      - name: Report cancellation of the older preview pull request run
+        run: echo "Requested cancellation."
+
+  previews-build-push:
+    name: Cancel conflicting preview build
+    if: >-
+      github.repository == 'tbhb-dev/awerk' &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref != 'main' &&
+      !startsWith(github.event.pull_request.head.ref, 'gh-readonly-queue/')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    concurrency:
+      group: previews-build-refs/heads/${{ github.event.pull_request.head.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Report cancellation of the older preview push run
+        run: echo "Requested cancellation."

@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_test")
+
+repo_files()
+
+go_test(
+    name = "layers_test",
+    size = "small",
+    srcs = [
+        "api_test.go",
+        "layers_test.go",
+    ],
+    data = ["//:repo_files"],
+    deps = ["//vendor/go.yaml.in/yaml/v3:yaml"],
+)

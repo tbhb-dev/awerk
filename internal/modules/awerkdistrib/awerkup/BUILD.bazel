@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "awerkup",
+    srcs = [
+        "module.go",
+        "notices.go",
+    ],
+    importpath = "go.tbhb.dev/awerk/internal/modules/awerkdistrib/awerkup",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/modules/awerkdistrib/internal/adapters/bundlefetch",
+        "//internal/modules/awerkdistrib/internal/adapters/installation",
+        "//internal/modules/awerkdistrib/internal/adapters/releasebundle",
+        "//internal/modules/awerkdistrib/internal/adapters/releasefeed",
+        "//internal/modules/awerkdistrib/internal/app",
+        "//internal/modules/awerkdistrib/internal/cli/awerkup/check",
+        "//internal/modules/awerkdistrib/internal/cli/awerkup/install",
+        "//internal/modules/awerkdistrib/internal/cli/awerkup/service",
+        "//internal/modules/awerkdistrib/internal/cli/awerkup/service/disable",
+        "//internal/modules/awerkdistrib/internal/cli/awerkup/service/enable",
+        "//internal/modules/awerkdistrib/internal/cli/awerkup/update",
+        "//internal/platform/cli",
+        "//internal/platform/osdrivers/programs",
+        "//internal/platform/osdrivers/service",
+        "//vendor/github.com/spf13/cobra",
+    ],
+)
+
+go_test(
+    name = "awerkup_test",
+    srcs = [
+        "module_test.go",
+        "releases_test.go",
+        "slow_test.go",
+    ],
+    deps = [
+        ":awerkup",
+        "//internal/modules/awerkdistrib/awerkdistribtest",
+        "//internal/modules/awerkdistrib/internal/domain",
+        "//internal/platform/cli",
+        "//internal/platform/osdrivers/programs",
+        "//internal/platform/program",
+        "//internal/platform/testutil/cli",
+        "//vendor/github.com/spf13/cobra",
+    ],
+)
+
+repo_files()

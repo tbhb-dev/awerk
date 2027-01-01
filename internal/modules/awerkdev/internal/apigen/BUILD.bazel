@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "apigen",
+    srcs = [
+        "apigen.go",
+        "bundle.go",
+        "group.go",
+        "paths.go",
+    ],
+    importpath = "go.tbhb.dev/awerk/internal/modules/awerkdev/internal/apigen",
+    visibility = ["//internal/modules/awerkdev:__subpackages__"],
+    deps = [
+        "//vendor/github.com/google/jsonschema-go/jsonschema",
+        "//vendor/go.yaml.in/yaml/v3:yaml",
+    ],
+)
+
+go_test(
+    name = "apigen_test",
+    srcs = [
+        "apigen_test.go",
+        "bundle_test.go",
+        "group_test.go",
+        "paths_test.go",
+    ],
+    data = glob(["testdata/**"]),
+    deps = [
+        ":apigen",
+        "//vendor/github.com/google/jsonschema-go/jsonschema",
+        "//vendor/pgregory.net/rapid",
+    ],
+)
+
+repo_files()

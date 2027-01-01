@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+get:
+  operationId: listWorkflows
+  summary: List workflows.
+  description: The bootstrap server offers this read-only route on loopback.
+  responses:
+    "200":
+      description: The workflows available to the caller.
+      content:
+        application/json:
+          schema: {$ref: ../schemas/WorkflowList.yaml}
+    default: {$ref: ../../../common/v1/responses/Problem.yaml}
+  x-awerk-audit:
+    records: []
+    why: The call changes nothing, reads no secret's value, and grants no credential.

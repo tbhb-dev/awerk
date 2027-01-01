@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "domain",
+    srcs = [
+        "worker_join.go",
+        "worker_labels.go",
+    ],
+    importpath = "go.tbhb.dev/awerk/internal/modules/workers/internal/domain",
+    visibility = ["//internal/modules/workers:__subpackages__"],
+    deps = ["//internal/modules/workers"],
+)
+
+go_test(
+    name = "domain_test",
+    srcs = ["worker_labels_test.go"],
+    deps = [
+        ":domain",
+        "//internal/modules/workers",
+        "//vendor/pgregory.net/rapid",
+    ],
+)
+
+repo_files()

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+
+repo_files()
+
+# The shared rules used by awerk, without the product and toolchain smoke tests.
+test_suite(
+    name = "rules_tests",
+    tests = [
+        "@afakt_rules//lint/tests/job_timeouts:package_tests",
+        "@afakt_rules//lint/tests/runner_default:package_tests",
+        "@afakt_rules//repo/tests:manifest_test",
+    ],
+)

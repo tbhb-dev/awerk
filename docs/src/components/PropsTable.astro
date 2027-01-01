@@ -1,0 +1,35 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// Copyright Tony Burns
+
+// The props of one design system component, as plain HTML.
+import { propsTable } from "../props-table.mjs"
+
+interface Props {
+  // The component's source file, imported with ?raw.
+  source: string
+  // The exported component to document.
+  of: string
+}
+
+const { note, rows } = propsTable(Astro.props.source, Astro.props.of)
+// Backticks mark code in a description, so each second part is code.
+const parts = (text: string) => text.split("`")
+---
+{note && <p>{parts(note).map((part, i) => i % 2 ? <code>{part}</code> : part)}</p>}
+<table>
+  <thead>
+    <tr><th>Prop</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    {rows.map((row) => (
+      <tr>
+        <td><code>{row.name}</code></td>
+        <td><code>{row.type}</code></td>
+        <td>{row.required}</td>
+        <td>{row.fallback && <code>{row.fallback}</code>}</td>
+        <td>{parts(row.description).map((part, i) => i % 2 ? <code>{part}</code> : part)}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>

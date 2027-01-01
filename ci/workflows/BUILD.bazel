@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//lint:defs.bzl", "actionlint_test", "shellcheck_test", "zizmor_test")
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+
+repo_files()
+
+actionlint_test(
+    name = "actionlint_test",
+    srcs = ["//:repo_files"],
+)
+
+zizmor_test(
+    name = "zizmor_test",
+    srcs = ["//:repo_files"],
+    persona = "regular",
+)
+
+shellcheck_test(
+    name = "shellcheck_test",
+    srcs = ["//:repo_files"],
+)

@@ -1,0 +1,31 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// Copyright Tony Burns
+
+import "../terms/terms.css"
+import { load } from "../terms/model"
+import TermEntry from "./TermEntry.astro"
+
+const { terms, aliases } = await load()
+const path = Astro.url.pathname
+const term = terms.find(term => term.href === path)
+const alias = aliases.find(alias => alias.href === path)
+const kinds = {
+  initialism: "An initialism, said letter by letter.",
+  acronym: "An acronym, said as a word.",
+  "former-name": "A former name.",
+}
+---
+{term ? <TermEntry {term}><slot /></TermEntry> : <slot />}
+{alias && <p data-markdown class="term-note not-content">{kinds[alias.data["x-afakt-alias-kind"]]}</p>}
+{alias && alias.replacements.map(next => <p data-markdown class="term-note not-content">Use <a href={next.href}>{next.data.title}</a> instead.</p>)}
+{alias && (
+  <dl data-markdown class="term-targets not-content">
+    <div>
+      <dt><a href={alias.target.href}>{alias.target.data.title}</a></dt>
+      <dd>{alias.target.data.description}</dd>
+      {alias.target.data["x-afakt-term-status"] === "retired" && <dd>Retired: don't use this word in new text.</dd>}
+      {alias.target.replacements.map(next => <dd>Use <a href={next.href}>{next.data.title}</a> instead.</dd>)}
+    </div>
+  </dl>
+)}

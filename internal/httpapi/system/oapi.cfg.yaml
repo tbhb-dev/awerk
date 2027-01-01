@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+# //api:generate supplies the package and output file. Types come from sdk/go/system.
+generate:
+  std-http-server: true
+  strict-server: true
+additional-imports:
+  - {alias: ., package: go.tbhb.dev/awerk/sdk/go/system}
+output-options:
+  skip-prune: true
+  # awerk-dev gen-api -generated formats the final files.
+  skip-fmt: true

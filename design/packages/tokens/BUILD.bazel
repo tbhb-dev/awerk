@@ -1,0 +1,332 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules_tokens//:defs.bzl", "radix_palettes", "tokens_bundle", "tokens_css", "tokens_test", "tokens_values")
+load("@aspect_rules_js//js:defs.bzl", "js_binary", "js_run_binary", "js_test")
+load("@aspect_rules_js//npm:defs.bzl", "npm_package")
+load("@design_npm//:defs.bzl", "npm_link_all_packages")
+load("//design:project.bzl", "design_project")
+
+# The build writes values.mjs, and values.d.mts declares its types.
+# gazelle:exclude values.mjs
+package(default_visibility = ["//design:__subpackages__"])
+
+design_project(
+    name = "tokens",
+    srcs = [
+        "extension/dark.json",  # keep
+        "extension/light.json",  # keep
+        "index.ts",
+        "space.ts",
+        "tokens.json",  # keep
+        "values.d.mts",
+    ],
+    assets = [
+        "fonts.css",
+        "tokens.css",
+        "values.mjs",  # keep
+    ],
+    declaration = True,
+    emit_declaration_only = True,
+    no_emit = False,
+    preserve_jsx = False,
+    resolve_json_module = True,
+    tsconfig = "//design:tsconfig",
+)
+
+exports_files(["package.json"])
+
+filegroup(
+    name = "fonts",
+    srcs = glob(["fonts/*"]),
+)
+
+npm_package(
+    name = "pkg",
+    srcs = [
+        "package.json",
+        "values.json",  # keep
+        ":editor_extension",  # keep
+        ":fonts",  # keep
+        ":tokens",
+        ":tokens_sources",  # keep
+    ],
+    visibility = ["//visibility:public"],
+)
+
+npm_link_all_packages(name = "node_modules")
+
+js_binary(
+    name = "editor_generator",
+    entry_point = "editor.mjs",
+)
+
+js_run_binary(
+    name = "editor_extension",
+    srcs = [
+        "editor-package.json",
+        "scopes.json",
+        "values.json",
+        "workbench.json",
+    ],
+    outs = [
+        "extension/dark.json",
+        "extension/light.json",
+        "extension/package.json",
+    ],
+    chdir = "design/packages/tokens",
+    tool = ":editor_generator",
+    visibility = ["//visibility:public"],
+)
+
+js_test(
+    name = "editor_test",
+    data = [
+        "values.json",
+        ":editor_extension",
+        "//design:node_modules/colorjs.io",
+    ],
+    entry_point = "editor.test.mjs",
+)
+
+SCALES = [
+    "slate",
+    "cyan",
+    "red",
+    "amber",
+    "blue",
+    "teal",
+    "iris",
+    "brown",
+    "grass",
+    "sky",
+    "indigo",
+    "violet",
+]
+
+radix_palettes(
+    name = "radix",
+    scales = SCALES,
+)
+
+DTCG = [
+    "base.tokens.json",
+    "dark.tokens.json",
+    "light.tokens.json",
+    "role.tokens.json",
+    "semantic.tokens.json",
+    ":radix",
+]
+
+tokens_css(
+    name = "css",
+    srcs = DTCG,
+    out = "tokens.css",
+    palette = "",
+    prefix = "afakt",
+    resolver = "tokens.resolver.json",
+)
+
+tokens_values(
+    name = "values",
+    srcs = DTCG,
+    resolver = "tokens.resolver.json",
+)
+
+tokens_bundle(
+    name = "bundle",
+    srcs = DTCG,
+    out = "tokens.json",
+    resolver = "tokens.resolver.json",
+)
+
+SURFACES = [
+    "color.surface.canvas*",
+    "color.surface.level-*",
+    "color.surface.field-*",
+    "color.surface.control*",
+    "color.surface.selected*",
+    "color.surface.overlay*",
+    "color.state.decision.subtle",
+    "color.accent.subtle",
+    "color.highlight.bg",
+    "color.alarm.*.subtle",
+    "diff.*.bg",
+    "diff.*.emphasis",
+]
+
+CALLOUTS = [
+    "note",
+    "tip",
+    "caution",
+    "danger",
+    "success",
+]
+
+tokens_test(
+    name = "tokens_test",
+    srcs = DTCG,
+    alias_rules = [
+        {
+            "tokens": "docs.*",
+            "targets": [
+                "*",
+                "!docs.*",
+                "!palette.*",
+            ],
+        },
+        {
+            "tokens": "docs.diagram.*",
+            "targets": [
+                "color.fg.*",
+                "color.border.*",
+                "color.surface.*",
+                "color.accent.*",
+                "color.chart.series.*",
+            ],
+            "not_values_of": [
+                "palette.violet.*",
+                "role.alarm-*",
+            ],
+        },
+        {
+            "tokens": "editor.*",
+            "targets": "*",
+        },
+    ],
+    contrast = [
+        {
+            "foreground": [
+                "color.fg.*",
+                "color.link.*",
+                "color.syntax.*",
+                "color.chart.axis.label",
+                "color.chart.axis.title",
+                "*.fg",
+                "*.fg-on-subtle",
+                "*.icon",
+                "*.placeholder",
+                "*.helper",
+                "*.invalid-text",
+                "*.mark",
+                "!docs.*",
+                "!*inverse*",
+                "!color.fg.on-solid-disabled",
+                "!button.armed.fg",
+                "!toggle.mark",
+                "!color.quality.invalid.fg",
+                "!color.highlight.fg",
+            ],
+            "background": SURFACES,
+        },
+        {
+            "foreground": [
+                "color.border.*",
+                "*.border",
+                "*.border-hover",
+                "*.border-disabled",
+                "*.border-invalid",
+                "*.ring",
+                "*.track-on",
+                "*.track-off",
+                "!docs.*",
+                "!*inverse*",
+                "!color.border.focus-inset",
+            ],
+            "background": SURFACES,
+            "large_text": True,
+        },
+        {
+            "foreground": [
+                "color.fg.inverse*",
+                "color.link.inverse",
+                "color.fg.on-solid-disabled",
+                "button.armed.fg",
+                "toggle.mark",
+            ],
+            "background": "color.surface.inverse",
+        },
+        {
+            "foreground": [
+                "color.border.*inverse",
+                "color.border.focus-inset",
+                "button.armed.focus-inset",
+            ],
+            "background": "color.surface.inverse",
+            "large_text": True,
+        },
+        {
+            "foreground": "color.quality.invalid.fg",
+            "background": "color.quality.invalid.bg",
+        },
+        {
+            "foreground": "color.highlight.fg",
+            "background": "color.highlight.bg",
+        },
+        {
+            "foreground": "toggle.thumb",
+            "background": [
+                "toggle.track-off",
+                "toggle.track-on",
+            ],
+            "large_text": True,
+        },
+    ] + [
+        {
+            "foreground": "color.alarm." + priority + ".on-solid",
+            "background": "color.alarm." + priority + ".solid",
+        }
+        for priority in [
+            "now",
+            "today",
+        ]
+    ] + [
+        {
+            "foreground": "docs.badge." + kind + ".fg",
+            "background": "docs.badge." + kind + ".bg",
+        }
+        for kind in CALLOUTS + ["default"]
+    ] + [
+        {
+            "foreground": "docs.callout." + kind + ".fg",
+            "background": "docs.callout." + kind + ".bg",
+        }
+        for kind in CALLOUTS
+    ] + [
+        {
+            "foreground": "docs.callout." + kind + ".icon",
+            "background": "docs.callout." + kind + ".bg",
+            "large_text": True,
+        }
+        for kind in CALLOUTS
+    ],
+    # Text and outlines, by their names. A new one has to join an entry above.
+    contrast_covers = [
+        "color.fg.*",
+        "color.link.*",
+        "color.syntax.*",
+        "color.border.*",
+        "*.fg",
+        "*.fg-on-subtle",
+        "*.icon",
+        "*.on-solid",
+        "*.placeholder",
+        "*.helper",
+        "*.invalid-text",
+        "*.mark",
+        "*.label",
+        "*.title",
+        "*.border",
+        "*.border-*",
+        "*.ring",
+        "*.focus-inset",
+        "*.track-on",
+        "*.track-off",
+        "!docs.*",
+    ],
+    raw_values = [
+        "base.tokens.json",
+        "radix/*",
+    ],
+    resolver = "tokens.resolver.json",
+)

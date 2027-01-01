@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+name: Mac cache
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-cache-awerk
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Warm the macOS Bazel cache
+    if: >-
+      github.repository == 'tbhb-dev/awerk' && github.ref == 'refs/heads/main' &&
+      vars.AWERK_MAC_CACHE_ENABLED == 'true'
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab  # 0.19.2
+      - name: Restore the macOS disk cache
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.cache/awerk-bazel-disk
+          key: awerk-bazel-disk-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: awerk-bazel-disk-${{ runner.os }}-${{ runner.arch }}-
+      - name: Build the command and smoke-test targets
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          bazel build --config=ci --disk_cache="$HOME/.cache/awerk-bazel-disk" \
+            //cmd/awerk //cmd/awerk-server //cmd/awerk-worker //cmd/awerkup \
+            //cmd/awerk-release //test/e2e:commands_test
+      - name: Check the cache size
+        id: size
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          cache="$HOME/.cache/awerk-bazel-disk"
+          if [[ -d $cache ]]; then
+            size=$(du -sk "$cache")
+            read -r kib _ <<<"$size"
+            if (( kib > 0 && kib <= 1048576 )); then
+              echo "save=true" >>"$GITHUB_OUTPUT"
+            else
+              echo "::notice::disk cache is empty or exceeds 1 GiB"
+            fi
+          fi
+      - name: Save the macOS disk cache
+        if: steps.size.outputs.save == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.cache/awerk-bazel-disk
+          key: ${{ steps.cache.outputs.cache-primary-key }}

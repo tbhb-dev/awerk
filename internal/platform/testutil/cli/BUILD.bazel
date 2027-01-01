@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "cli",
+    srcs = ["tree.go"],
+    importpath = "go.tbhb.dev/awerk/internal/platform/testutil/cli",
+    visibility = ["//:__subpackages__"],
+    deps = ["//vendor/github.com/spf13/cobra"],
+)
+
+go_test(
+    name = "cli_test",
+    srcs = ["tree_internal_test.go"],
+    embed = [":cli"],
+    deps = ["//vendor/github.com/spf13/cobra"],
+)
+
+repo_files()

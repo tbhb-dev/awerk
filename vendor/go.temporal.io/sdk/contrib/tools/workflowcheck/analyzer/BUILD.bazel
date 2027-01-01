@@ -1,0 +1,13 @@
+load("//:vendor.bzl", "vendored_library")
+
+vendored_library(
+    name = "analyzer",
+    srcs = ["analyzer.go"],
+    importmap = "go.tbhb.dev/awerk/vendor/go.temporal.io/sdk/contrib/tools/workflowcheck/analyzer",
+    importpath = "go.temporal.io/sdk/contrib/tools/workflowcheck/analyzer",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//vendor/go.temporal.io/sdk/contrib/tools/workflowcheck/workflow",
+        "//vendor/golang.org/x/tools/go/analysis",
+    ],
+)

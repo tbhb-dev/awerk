@@ -1,0 +1,9 @@
+.tip {
+  background: var(--afakt-color-surface-control);
+  padding: var(--afakt-space-4) var(--afakt-space-8);
+  border: var(--afakt-stroke-rule-width) solid var(--afakt-color-border-control);
+  border-radius: var(--afakt-shape-control-corner);
+  box-shadow: var(--afakt-elevation-flat);
+  font: var(--afakt-text-label-small);
+  z-index: var(--afakt-layer-popover);
+}

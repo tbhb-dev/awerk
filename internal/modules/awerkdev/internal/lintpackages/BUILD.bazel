@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "lintpackages",
+    srcs = [
+        "lintpackages.go",
+        "modules.go",
+    ],
+    importpath = "go.tbhb.dev/awerk/internal/modules/awerkdev/internal/lintpackages",
+    visibility = ["//internal/modules/awerkdev:__subpackages__"],
+    deps = ["//vendor/golang.org/x/mod/modfile"],
+)
+
+go_test(
+    name = "lintpackages_test",
+    srcs = [
+        "lintpackages_test.go",
+        "modules_test.go",
+    ],
+    deps = [":lintpackages"],
+)
+
+repo_files()

@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "gen-api",
+    srcs = ["gen_api.go"],
+    importpath = "go.tbhb.dev/awerk/internal/modules/awerkdev/internal/cli/awerkdev/gen-api",
+    visibility = ["//internal/modules/awerkdev:__subpackages__"],
+    deps = [
+        "//internal/modules/awerkdev/internal/apigen",
+        "//vendor/golang.org/x/tools/go/ast/astutil",
+    ],
+)
+
+go_test(
+    name = "gen-api_test",
+    srcs = ["gen_api_test.go"],
+    deps = [":gen-api"],
+)
+
+repo_files()

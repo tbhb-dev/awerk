@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
+
+go_library(
+    name = "awerk-server_lib",
+    srcs = [
+        "main.go",
+        "private.go",
+        "serve.go",
+    ],
+    importpath = "go.tbhb.dev/awerk/cmd/awerk-server",
+    visibility = ["//visibility:private"],
+    deps = [
+        "//internal/httpapi/system",
+        "//internal/modules/identity",
+        "//internal/modules/identity/awerkserver",
+        "//internal/modules/secrets/awerkserver",
+        "//internal/modules/web",
+        "//internal/modules/web/awerkserver",
+        "//internal/modules/workers/awerkserver",
+        "//internal/modules/workflows/awerkserver",
+        "//internal/platform/cli",
+        "//internal/platform/database",
+        "//internal/platform/database/postgres",
+        "//internal/platform/database/sqlite",
+        "//internal/platform/health",
+        "//internal/platform/httpserver",
+        "//internal/platform/osdrivers/signals",
+        "//internal/platform/ownership",
+        "//internal/platform/program",
+        "//vendor/github.com/spf13/cobra",
+        "//vendor/golang.org/x/sync/errgroup",
+    ],
+)
+
+go_binary(
+    name = "awerk-server",
+    embed = [":awerk-server_lib"],
+    pure = "on",
+    visibility = ["//visibility:public"],
+    x_defs = {"main.version": "{BUILD_EMBED_LABEL}"},
+)
+
+go_test(
+    name = "awerk-server_test",
+    srcs = [
+        "private_test.go",
+        "serve_test.go",
+    ],
+    embed = [":awerk-server_lib"],
+    deps = [
+        "//internal/platform/cli",
+        "//internal/platform/database/sqlite",
+        "//internal/platform/osdrivers/sockets",
+        "//sdk/go",
+        "//sdk/go/common",
+        "//sdk/go/secrets",
+    ],
+)
+
+repo_files()

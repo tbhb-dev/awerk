@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
+
+go_library(
+    name = "awerk-release_lib",
+    srcs = [
+        "main.go",
+        "modules.go",
+        "run.go",
+    ],
+    importpath = "go.tbhb.dev/awerk/cmd/awerk-release",
+    visibility = ["//visibility:private"],
+    deps = [
+        "//internal/modules/awerkdistrib/awerkrelease",
+        "//internal/platform/cli",
+        "//vendor/github.com/spf13/cobra",
+    ],
+)
+
+go_binary(
+    name = "awerk-release",
+    embed = [":awerk-release_lib"],
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "awerk-release_test",
+    srcs = ["main_test.go"],
+    embed = [":awerk-release_lib"],
+    deps = ["//internal/platform/cli"],
+)
+
+repo_files()

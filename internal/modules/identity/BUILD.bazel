@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "identity",
+    srcs = [
+        "authority.go",
+        "certificate.go",
+        "config.go",
+        "doc.go",
+        "errors.go",
+        "lifetimes.go",
+        "token.go",
+    ],
+    importpath = "go.tbhb.dev/awerk/internal/modules/identity",
+    visibility = ["//:__subpackages__"],
+    deps = ["//internal/modules/secrets"],
+)
+
+go_test(
+    name = "identity_test",
+    srcs = ["config_test.go"],
+    deps = [":identity"],
+)
+
+repo_files()

@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "awerkrelease",
+    srcs = [
+        "list.go",
+        "module.go",
+        "root.go",
+    ],
+    importpath = "go.tbhb.dev/awerk/internal/modules/awerkdistrib/awerkrelease",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/modules/awerkdistrib/internal/adapters/releaselist",
+        "//internal/modules/awerkdistrib/internal/cli/awerkrelease/list",
+        "//internal/modules/awerkdistrib/internal/cli/awerkrelease/list/publish",
+        "//internal/modules/awerkdistrib/internal/cli/awerkrelease/list/renew",
+        "//internal/modules/awerkdistrib/internal/cli/awerkrelease/root",
+        "//internal/modules/awerkdistrib/internal/cli/awerkrelease/root/create",
+        "//internal/modules/awerkdistrib/internal/cli/awerkrelease/root/renew",
+        "//internal/modules/awerkdistrib/internal/domain",
+        "//internal/platform/cli",
+        "//vendor/github.com/spf13/cobra",
+    ],
+)
+
+go_test(
+    name = "awerkrelease_test",
+    srcs = [
+        "list_test.go",
+        "root_test.go",
+    ],
+    deps = [
+        ":awerkrelease",
+        "//internal/modules/awerkdistrib/internal/adapters/releaselist",
+        "//internal/platform/cli",
+        "//vendor/github.com/spf13/cobra",
+        "//vendor/github.com/theupdateframework/go-tuf/v2/metadata",
+    ],
+)
+
+repo_files()

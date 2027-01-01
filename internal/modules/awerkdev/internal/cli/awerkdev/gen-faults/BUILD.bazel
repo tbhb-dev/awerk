@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "gen-faults",
+    srcs = ["gen_faults.go"],
+    importpath = "go.tbhb.dev/awerk/internal/modules/awerkdev/internal/cli/awerkdev/gen-faults",
+    visibility = ["//internal/modules/awerkdev:__subpackages__"],
+    deps = ["//vendor/go.yaml.in/yaml/v3:yaml"],
+)
+
+go_test(
+    name = "gen-faults_test",
+    srcs = ["gen_faults_test.go"],
+    deps = [":gen-faults"],
+)
+
+repo_files()

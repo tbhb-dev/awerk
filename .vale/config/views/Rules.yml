@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+engine: dasel
+scopes:
+  - name: title
+    expr: title
+    type: md
+  - name: description
+    expr: description
+    type: md
+  - name: scope
+    expr: x-awerk-scope
+    type: md
+  - name: rule
+    expr: property(x-awerk-rules?).all().rule
+    type: md
+  - name: reason
+    expr: property(x-awerk-rules?).all().reason
+    type: md
+  - name: shows
+    expr: property(x-awerk-rules?).all().verification.all().shows
+    type: md
+  - name: exceptions
+    expr: property(x-awerk-exceptions?).all()
+    type: md

@@ -1,0 +1,80 @@
+---
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+# Run `mise install` before installing hooks with `mise exec -- prek install`.
+# The hooks use the root tool pins from mise.toml.
+default_stages: [pre-commit]
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+
+# Never touch Vale's synced style packages, build output, or test fixtures,
+# which are deliberately malformed and must stay that way.
+exclude: |
+  (?x)^(
+    \.vale/(Google|write-good|proselint|ai-tells.*)/|
+    \.bazel-.*/|
+    bazel-.*/|
+    tmp/|
+    vendor/|
+    \.mise/|
+    \.worktrees/|
+    (.*/)?(mutants|testdata)/
+  )
+
+repos:
+  - repo: builtin
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=19531, --enforce-all]
+      - id: check-case-conflict
+      - id: check-executables-have-shebangs
+      - id: check-merge-conflict
+      - id: check-symlinks
+      - id: end-of-file-fixer
+        exclude: '^\.vale/config/vocabularies/project/reject\.txt$'
+      - id: fix-byte-order-marker
+      - id: mixed-line-ending
+      - id: trailing-whitespace
+
+  - repo: local
+    hooks:
+      # Check the staged files with the same pins and configs as
+      # the Bazel gates.
+      - id: gitleaks
+        name: gitleaks (staged changes)
+        language: system
+        entry: mise exec -- bazelisk run //:gitleaks_history -- --pre-commit --staged
+        pass_filenames: false
+        always_run: true
+      # The commit message: secrets, then the Conventional Commits header.
+      - id: gitleaks-commit-msg
+        name: gitleaks (commit message)
+        language: system
+        entry: >-
+          bash -c 'mise exec -- bazelisk run @afakt_rules//lint:gitleaks_text < "$1"' --
+        stages: [commit-msg]
+        always_run: true
+      - id: conventional-commits
+        name: Conventional Commits
+        language: system
+        entry: >-
+          bash -c 'mise exec -- bazelisk run @afakt_rules_cog//:cog -- verify --file "$(realpath "$1")"' --
+        stages: [commit-msg]
+        always_run: true
+      - id: shellcheck
+        name: shellcheck
+        language: system
+        entry: mise exec -- shellcheck -o check-extra-masked-returns
+        types_or: [shell, bats]
+      - id: buildifier
+        name: buildifier
+        language: system
+        entry: mise exec -- buildifier -mode=check
+        types: [bazel]
+      - id: actionlint
+        name: actionlint
+        language: system
+        # Its run: block checks need shellcheck, so it gets the pinned one.
+        entry: mise exec -- env "SHELLCHECK_OPTS=-o check-extra-masked-returns" actionlint
+        args: [-shellcheck, shellcheck]
+        files: ^\.github/workflows/

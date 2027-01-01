@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+repo_files()
+
+filegroup(
+    name = "workflows",
+    srcs = glob([
+        "workflows/*.yml",
+    ]),
+    visibility = ["//ci:__subpackages__"],
+)
+
+filegroup(
+    name = "actions",
+    srcs = glob(["actions/*/action.yml"]),
+    visibility = ["//ci:__subpackages__"],
+)
+
+exports_files(
+    [
+        "actionlint.yaml",
+        "zizmor.yml",
+    ] + glob([
+        "workflows/*.yml",
+    ]),
+    visibility = ["//ci:__subpackages__"],
+)
+
+exports_files([
+    "actions/ci-conclusion/action.yml",
+    "schemas/pull-request-draft.schema.json",
+])
+
+sh_test(
+    name = "affected_targets_test",
+    size = "small",
+    srcs = ["actions/affected-targets/select_test.sh"],
+    data = ["actions/affected-targets/select.sh"],
+    target_compatible_with = ["@platforms//os:linux"],
+)

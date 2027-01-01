@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+description: The version of the server's awerk.
+type: object
+additionalProperties: false
+required: [version]
+properties:
+  version: {description: The version of awerk., type: string, minLength: 1, maxLength: 128}

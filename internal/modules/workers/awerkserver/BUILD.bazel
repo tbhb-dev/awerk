@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "awerkserver",
+    srcs = [
+        "directory.go",
+        "module.go",
+        "proofs.go",
+    ],
+    importpath = "go.tbhb.dev/awerk/internal/modules/workers/awerkserver",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/httpapi/worker",
+        "//internal/httpapi/workers",
+        "//internal/modules/identity",
+        "//internal/modules/secrets",
+        "//internal/modules/workers",
+        "//internal/modules/workers/internal/app",
+        "//internal/modules/workers/internal/domain",
+        "//internal/modules/workers/internal/store",
+        "//internal/platform/database",
+        "//internal/platform/httpserver",
+        "//internal/platform/spiffe",
+    ],
+)
+
+repo_files()
+
+go_test(
+    name = "awerkserver_test",
+    srcs = ["module_test.go"],
+    deps = [
+        ":awerkserver",
+        "//internal/httpapi/worker",
+        "//internal/modules/workers",
+        "//internal/platform/database/sqlite",
+    ],
+)

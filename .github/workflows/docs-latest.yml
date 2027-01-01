@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+# Build docs on main. Deployment to the separate latest Worker is opt-in.
+name: Docs latest
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A run in progress finishes. Of the runs that wait, GitHub keeps the newest.
+concurrency:
+  group: docs-latest
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the docs
+    if: github.repository == 'tbhb-dev/awerk'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Bazel
+        uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab  # 0.19.2
+      - name: Build the docs
+        env:
+          HEAD_SHA: ${{ github.sha }}
+        run: bash ci/previews/build-docs.sh "$HEAD_SHA" "$RUNNER_TEMP/docs"
+      - name: Upload the docs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: docs-latest
+          path: ${{ runner.temp }}/docs
+          retention-days: 3
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy the docs
+    needs: build
+    if: >-
+      github.repository == 'tbhb-dev/awerk' && github.ref == 'refs/heads/main' &&
+      vars.AWERK_DOCS_HOSTING_ENABLED == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    environment: awerk-docs-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Set up Node for Wrangler
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: '24'
+      - name: Install Wrangler
+        working-directory: ci/previews
+        run: npm ci --ignore-scripts --no-fund --no-audit
+      - name: Download the docs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: docs-latest
+          path: ci/previews/docs/site
+      - name: Deploy and check the address
+        working-directory: ci/previews/docs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_DOCS_LATEST }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+          HEAD_SHA: ${{ github.sha }}
+          WORKERS_SUBDOMAIN: ${{ vars.AWERK_DOCS_WORKERS_SUBDOMAIN }}
+        run: |
+          [[ $WORKERS_SUBDOMAIN =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] ||
+            { echo "set AWERK_DOCS_WORKERS_SUBDOMAIN before enabling hosting" >&2; exit 1; }
+          url="https://awerk-latest-docs.${WORKERS_SUBDOMAIN}.workers.dev/_sha"
+          # GitHub doesn't order waiting runs, and a rerun of an older push starts late.
+          # Skip only what the site already has. Waiting for main's newest commit would
+          # deploy nothing while main moves faster than a build.
+          served=$(curl -sf --retry 3 --max-time 20 "$url") || served=
+          if [[ $served =~ ^[0-9a-f]{40}$ ]] && git merge-base --is-ancestor "$HEAD_SHA" "$served"; then
+            echo "::notice::the site has $served already, so $HEAD_SHA isn't deployed"
+            exit 0
+          fi
+          ../node_modules/.bin/wrangler deploy --config wrangler.latest.json
+          # A new version takes a few seconds to serve.
+          for _ in {1..24}; do
+            served=$(curl -s --max-time 20 "$url") || served=
+            [[ $served == "$HEAD_SHA" ]] && exit 0
+            sleep 5
+          done
+          echo "$url doesn't serve $HEAD_SHA" >&2
+          exit 1

@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+go.sum -diff linguist-generated
+MODULE.bazel.lock -diff linguist-generated
+mise.lock -diff linguist-generated
+/pnpm-lock.yaml -diff linguist-generated
+sdk/go/*/gen.go linguist-generated
+internal/httpapi/*/gen.go linguist-generated
+vendor/** -text linguist-vendored

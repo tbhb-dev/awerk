@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+name: CI
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.merge_group.head_sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Build and test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab  # 0.19.2
+      - name: Restore the Linux disk cache
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.cache/awerk-bazel-disk
+          key: awerk-bazel-disk-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: awerk-bazel-disk-${{ runner.os }}-${{ runner.arch }}-
+      - name: Choose whether to use affected targets
+        id: plan
+        env:
+          BASE_SHA: >-
+            ${{ github.event_name == 'pull_request' && format('{0}^1', github.sha) ||
+                github.event.merge_group.base_sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.merge_group.head_sha || github.sha }}
+        run: bash ci/select/choose-jobs.sh
+      - name: Select affected targets
+        if: steps.plan.outputs.affected == 'true'
+        id: affected
+        uses: ./.github/actions/affected-targets  # zizmor: ignore[self-repository] -- actionlint 1.7.12 requires ./
+        with:
+          build: "true"
+      - name: Build and test
+        env:
+          TARGETS: ${{ steps.affected.outputs.file }}
+          FALLBACK: ${{ steps.affected.outputs.all }}
+        run: |
+          if [[ $FALLBACK == false && -n $TARGETS && -s $TARGETS ]]; then
+            bazel build --config=ci --disk_cache="$HOME/.cache/awerk-bazel-disk" --skip_incompatible_explicit_targets --target_pattern_file="$TARGETS"
+            status=0
+            bazel test --config=ci --disk_cache="$HOME/.cache/awerk-bazel-disk" --skip_incompatible_explicit_targets --target_pattern_file="$TARGETS" || status=$?
+            if ((status != 4)); then
+              exit "$status"
+            fi
+          fi
+          bazel build --config=ci --disk_cache="$HOME/.cache/awerk-bazel-disk" //...
+          bazel test --config=ci --disk_cache="$HOME/.cache/awerk-bazel-disk" //...
+      - run: bazel run //:gazelle_go -- -mode=diff
+      - name: Save the Linux disk cache
+        if: github.event_name == 'push' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.cache/awerk-bazel-disk
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+  conclusion:
+    name: conclusion
+    if: always()
+    needs: [checks]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions/ci-conclusion
+      - uses: ./.github/actions/ci-conclusion  # zizmor: ignore[self-repository] -- actionlint 1.7.12 requires ./
+        with:
+          needs: ${{ toJSON(needs) }}

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "windows",
+    srcs = [
+        "credentials_windows.go",
+        "doc_windows.go",
+        "wincred_windows.go",
+    ],
+    importpath = "go.tbhb.dev/awerk/internal/platform/osdrivers/secretstore/windows",
+    visibility = ["//:__subpackages__"],
+    deps = select({
+        "@rules_go//go/platform:windows": [
+            "//internal/platform/osdrivers/secretstore/secret",
+            "//vendor/golang.org/x/sys/windows",
+        ],
+        "//conditions:default": [],
+    }),
+)
+
+repo_files()

@@ -1,0 +1,23 @@
+load("//:vendor.bzl", "vendored_library")
+
+vendored_library(
+    name = "function",
+    srcs = ["analyzer.go"],
+    importmap = "go.tbhb.dev/awerk/vendor/go.uber.org/nilaway/assertion/function",
+    importpath = "go.uber.org/nilaway/assertion/function",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//vendor/go.uber.org/nilaway/annotation",
+        "//vendor/go.uber.org/nilaway/assertion/anonymousfunc",
+        "//vendor/go.uber.org/nilaway/assertion/function/assertiontree",
+        "//vendor/go.uber.org/nilaway/assertion/function/functioncontracts",
+        "//vendor/go.uber.org/nilaway/assertion/function/structfieldeffects",
+        "//vendor/go.uber.org/nilaway/assertion/structfield",
+        "//vendor/go.uber.org/nilaway/config",
+        "//vendor/go.uber.org/nilaway/util/analysishelper",
+        "//vendor/go.uber.org/nilaway/util/asthelper",
+        "//vendor/golang.org/x/tools/go/analysis",
+        "//vendor/golang.org/x/tools/go/analysis/passes/ctrlflow",
+        "//vendor/golang.org/x/tools/go/cfg",
+    ],
+)

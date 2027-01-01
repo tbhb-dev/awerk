@@ -1,0 +1,3 @@
+.rx-alert-dialog button:last-child {
+  font-weight: var(--afakt-font-weight-semibold);
+}
