@@ -115,7 +115,7 @@ func (f *fixture) publish(now time.Time, sequence int64, digest string) error {
 	// One artifact holds every platform's bundle.
 	address := "r.test/bundle@sha256:" + strings.Repeat("f", 64)
 
-	for index, name := range []string{"linux_amd64", "linux_arm64", "darwin_arm64", "windows_amd64"} {
+	for index, name := range []string{"linux_amd64", "linux_arm64", "darwin_arm64", "windows_amd64", "windows_arm64"} {
 		sum := fmt.Sprintf("sha256:%s%d", strings.Repeat(digest, 63), index)
 		next.Platforms[name] = release.Platform{Address: address, Digest: sum, Size: 1}
 	}

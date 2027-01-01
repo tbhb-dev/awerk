@@ -48,4 +48,12 @@ Run `bazel run //cmd/awerk-dev -- --help` for API and fault generation, package 
 
 ## Releases
 
-The release workflow builds Linux archives on request. Each archive contains `awerk`, `awerk-server`, `awerk-worker` and `awerkup`. Use `awerk-release` to manage the metadata for each release. Until awerk has its own signing identity and trusted release feed, `awerkup` refuses remote updates.
+The release workflow builds and verifies a Linux AMD64 archive on pushes to `main` and on request. It uploads the archive as a GitHub Actions artifact. The archive contains `awerk`, `awerk-server`, `awerk-worker`, and `awerkup`. Use `awerk-release` to manage the metadata for each release. Until awerk has its own signing identity and trusted release feed, `awerkup` refuses remote updates.
+
+| Target | Current priority |
+| --- | --- |
+| macOS on Apple silicon | Server and worker |
+| Linux AMD64 | Server and worker |
+| Windows AMD64 | Server and worker |
+| Linux ARM64 | Later, outside CI |
+| Windows ARM64 | Later, outside CI |
