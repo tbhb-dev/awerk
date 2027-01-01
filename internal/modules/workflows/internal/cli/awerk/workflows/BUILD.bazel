@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "workflows",
+    srcs = ["list.go"],
+    importpath = "go.tbhb.dev/awerk/internal/modules/workflows/internal/cli/awerk/workflows",
+    visibility = ["//internal/modules/workflows:__subpackages__"],
+    deps = [
+        "//internal/platform/cli",
+        "//sdk/go",
+        "//sdk/go/workflows",
+        "//vendor/github.com/spf13/cobra",
+    ],
+)
+
+repo_files()

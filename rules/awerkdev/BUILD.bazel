@@ -1,0 +1,22 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("//rules/awerkdev:faults.bzl", "fault_catalog")
+
+repo_files()
+
+fault_catalog(
+    name = "catalog",
+    out = "catalog.gen.go",
+    pages = ["//docs:fault_pages"],
+)
+
+go_library(
+    name = "awerkdev",
+    srcs = ["catalog.gen.go"],
+    importpath = "go.tbhb.dev/awerk/rules/awerkdev",
+    visibility = ["//visibility:public"],
+)

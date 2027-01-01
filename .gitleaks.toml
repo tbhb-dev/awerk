@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+# Review edits to this file as security policy. Start from gitleaks' default
+# rules and allowlist only what is justified, each with a reason.
+# `gitleaks dir` walks the working directory without reading .gitignore, so
+# the build output and tool caches that a local checkout holds would be
+# scanned too. None of them is authored content, and none is tracked by git,
+# so the history scan never sees them either.
+[[allowlists]]
+description = "Untracked build output, tool caches, and scratch space"
+paths = [
+  '''^\.venv/''',
+  '''^\.bazel-[^/]+/''',
+  '''^bazel-[^/]+/''',
+  '''^\.mise/''',
+  '''^\.vale/(Google|write-good|proselint|ai-tells[^/]*)/''',
+  '''^tmp/''',
+  '''^mutants/''',
+  '''(^|/)__pycache__/''',
+  '''^\.(ruff|pytest|hypothesis|rumdl)_cache/''',
+]
+
+# cspell:ignore AEIMQU Ycgkosw
+# The generic key rule matches some lines of go.sum, because a module's name
+# can end in "auth", "api" or "token". Allow only whole lines of the form that
+# Go writes: module, version, and a SHA-256 as 43 Base64 characters and "=".
+# Any other text in the file still goes through every rule.
+[[allowlists]]
+description = "Public Go module checksums"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['(^|/)go\.sum$']
+regexTarget = "line"
+regexes = ['(?m)^[a-zA-Z0-9][a-zA-Z0-9._~/-]* v[0-9]+\.[0-9]+\.[0-9]+[a-zA-Z0-9.+-]*(/go\.mod)? h1:[a-zA-Z0-9+/]{42}[AEIMQUYcgkosw048]=$']
+
+# These files match go mod vendor byte for byte. The fixtures embed public
+# test vectors, and the generated bindings contain Windows key type names.
+[[allowlists]]
+description = "OpenPGP upstream test keys"
+targetRules = ["private-key"]
+paths = ['^vendor/github\.com/ProtonMail/go-crypto/openpgp/(keys|read_write)_test_data\.go$']
+
+[[allowlists]]
+description = "Public test vectors, key identifiers and generated type names"
+targetRules = ["generic-api-key"]
+paths = [
+  '^vendor/github\.com/ProtonMail/go-crypto/openpgp/((keys|read_write)_test_data|packet/(private_key_test_data|public_key))\.go$',
+  '^vendor/github\.com/secure-systems-lab/go-securesystemslib/encrypted/encrypted\.go$',
+  '^vendor/golang\.org/x/(crypto/(ed25519/ed25519|ssh/keys)|mod/sumdb/note/note)\.go$',
+  '^vendor/modernc\.org/sqlite/lib/sqlite_g_00000000000c0000\.go$',
+]

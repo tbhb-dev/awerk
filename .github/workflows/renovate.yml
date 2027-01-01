@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+name: Renovate
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        type: boolean
+        description: Preview dependency updates without writing to GitHub
+        default: true
+
+permissions: {}
+
+jobs:
+  renovate:
+    if: >-
+      github.repository == 'tbhb-dev/awerk' && github.ref == 'refs/heads/main' &&
+      vars.RENOVATE_ENABLED == 'true'
+    name: Run Renovate
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    concurrency:
+      group: renovate-${{ github.repository }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      BASE_DIR: /tmp/awerk-renovate-${{ github.run_id }}-${{ github.run_attempt }}
+      LOG_FILE: /tmp/awerk-renovate-${{ github.run_id }}-${{ github.run_attempt }}/run.ndjson
+      RENOVATE_IMAGE: ghcr.io/renovatebot/renovate:45.43.4@sha256:59e1d4f08c0251abda959ba70ccd9142e2d88fbc72b7c7d0ee065ec8373322c7
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+
+      - name: Prepare the log directory
+        run: install -d -m 0777 "$BASE_DIR"
+
+      - name: Get repository installation token
+        id: token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
+        with:
+          client-id: ${{ secrets.RENOVATE_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+          permission-workflows: write
+          permission-vulnerability-alerts: read
+
+      - name: Run Renovate
+        id: renovate
+        uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30  # v48.0.3
+        env:
+          LOG_FILE_LEVEL: info
+          RENOVATE_AUTODISCOVER: "false"
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_BASE_DIR: ${{ env.BASE_DIR }}
+          RENOVATE_DRY_RUN: >-
+            ${{ (vars.RENOVATE_WRITE_ENABLED != 'true' ||
+                (github.event_name == 'workflow_dispatch' && inputs.dry_run)) && 'full' || '' }}
+          RENOVATE_ONBOARDING: "false"
+          RENOVATE_REQUIRE_CONFIG: required
+          RENOVATE_BINARY_SOURCE: install
+        with:
+          renovate-image: ${{ env.RENOVATE_IMAGE }}
+          token: ${{ steps.token.outputs.token }}
+          additional-env-list: |
+            LOG_FILE
+            LOG_FILE_LEVEL
+
+      - name: Check Renovate log
+        if: always() && steps.renovate.outcome != 'skipped'
+        run: bash ci/renovate/check-log.sh "$LOG_FILE"
+
+      - name: Remove Renovate log
+        if: always()
+        run: rm -f "$LOG_FILE"

@@ -1,0 +1,196 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//lint:defs.bzl", "cspell_test", "gitleaks_history", "gitleaks_history_test", "gitleaks_test", "vale_sync", "vale_test")
+load("@afakt_rules//repo:defs.bzl", "repo_files", "repo_layout_test")
+load("@design_npm//:defs.bzl", "npm_link_all_packages")
+load("@gazelle//:def.bzl", "gazelle")
+load("@lint_selection//:packages.bzl", "LINT_PACKAGES")
+load("//.vale:packages.bzl", "VALE_PACKAGES")
+load(":lint.bzl", "golangci_lint_test")
+
+# gazelle:prefix go.tbhb.dev/awerk
+# gazelle:exclude internal/modules/web/internal/site
+# gazelle:resolve go go.tbhb.dev/awerk/internal/modules/web/internal/site //internal/modules/web/internal/site
+# gazelle:exclude test/e2e
+# gazelle:exclude test/layers
+# gazelle:exclude test/lint
+# gazelle:exclude test/systems
+# gazelle:exclude test/rules
+# gazelle:exclude design
+# gazelle:exclude docs
+# gazelle:exclude web
+# gazelle:exclude sdk/ts
+# gazelle:exclude third_party
+# gazelle:exclude node_modules
+gazelle(
+    name = "gazelle_go",
+    extra_args = [
+        "-external=vendored",
+        "-exclude=vendor",
+    ],
+)
+
+npm_link_all_packages(name = "node_modules")
+
+repo_files(
+    exclude = [
+        "vendor/**",
+        ".claude/settings.local.json",
+        ".mcp.json",
+        "sdk/ts/src/*/gen.ts",
+    ],
+    exclude_subpackages = [
+        "vendor",
+        "vendor/**",
+        "node_modules/**",
+    ],
+)
+
+repo_layout_test(
+    name = "repo_layout_test",
+    srcs = [":repo_files"],
+    closed_dirs = {
+        ".": [
+            ".bazelrc",
+            ".bazelversion",
+            ".cspell-words.txt",
+            ".cspell.jsonc",
+            ".editorconfig",
+            ".editorconfig-checker.json",
+            ".gitattributes",
+            ".gitignore",
+            ".gitleaks.toml",
+            ".golangci.yml",
+            "lint.bzl",
+            ".pre-commit-config.yaml",
+            ".rumdl.toml",
+            ".ryl.toml",
+            ".vale.ini",
+            "AGENTS.md",
+            "BUILD.bazel",
+            "LICENSE",
+            "MODULE.bazel",
+            "MODULE.bazel.lock",
+            "README.md",
+            "renovate.json5",
+            "vendor.bzl",
+            "REPO.bazel",
+            "SECURITY.md",
+            "go.mod",
+            "go.sum",
+            "mise.lock",
+            "mise.toml",
+            "package.json",
+            "pnpm-lock.yaml",
+            "pnpm-workspace.yaml",
+            "tombi.toml",
+        ],
+        ".github": [
+            "BUILD.bazel",
+            "agent-instruction-budgets.toml",
+            "pull-request-sections.toml",
+            "schemas",
+            "zizmor.yml",
+            "PULL_REQUEST_TEMPLATE.md",
+            "actionlint.yaml",
+            "actions",
+            "workflows",
+        ],
+    },
+    top_level_dirs = [
+        ".agents",
+        ".claude",
+        ".codex",
+        ".github",
+        ".vale",
+        "LICENSES",
+        "api",
+        "ci",
+        "cmd",
+        "design",
+        "docs",
+        "internal",
+        "rules",
+        "sdk",
+        "third_party",
+        "test",
+        "vendor",
+        "web",
+    ],
+)
+
+exports_files([
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+])
+
+exports_files(
+    [
+        ".gitignore",
+        ".vale.ini",
+    ],
+    visibility = ["//.vale:__pkg__"],
+)
+
+vale_test(
+    name = "vale_test",
+    # It reads every page.
+    timeout = "long",
+    srcs = [":repo_files"],
+    include = [
+        "*.md",
+        "*.mdx",
+        "docs/src/alarms/*.yaml",
+        "docs/src/events/*.yaml",
+        "docs/src/constraints/*.yaml",
+        "docs/src/needs/*.yaml",
+        "docs/src/requirements/*.yaml",
+        "docs/src/rules/*.yaml",
+    ],
+    baseline = ".vale/alerts.txt",
+    packages = VALE_PACKAGES,
+    # Match the processor limit in the Vale runner.
+    tags = ["cpu:2"],
+)
+
+vale_sync(
+    name = "vale_sync",
+    config = ".vale.ini",
+    packages = VALE_PACKAGES,
+)
+
+cspell_test(
+    name = "cspell_test",
+    srcs = [":repo_files"],
+    config = ".cspell.jsonc",
+    data = [".cspell-words.txt"],
+)
+
+gitleaks_history(
+    name = "gitleaks_history",
+    config = ".gitleaks.toml",
+)
+
+# CI passes the range of new commits. Without one the test fails, so `manual`
+# keeps it out of //... . The timeout leaves room for the whole history.
+gitleaks_history_test(
+    name = "gitleaks_history_test",
+    timeout = "long",
+    config = ".gitleaks.toml",
+    tags = ["manual"],
+)
+
+gitleaks_test(
+    name = "gitleaks_test",
+    srcs = [":repo_files"],
+    config = ".gitleaks.toml",
+)
+
+golangci_lint_test(
+    name = "golangci_lint_test",
+    srcs = [":go_targets"],
+    packages = LINT_PACKAGES,
+    tags = ["manual"],
+)

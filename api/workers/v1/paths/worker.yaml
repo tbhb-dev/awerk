@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+parameters:
+  - {$ref: ../parameters/WorkerRef.yaml}
+get:
+  operationId: getWorker
+  summary: Show one worker.
+  description: >-
+    The ETag stays the same when the worker reports. An unknown name or ID gets WorkerNotFound.
+  responses:
+    "200":
+      description: The worker.
+      headers:
+        ETag:
+          description: The tag that a change to the worker needs.
+          required: true
+          schema: {type: string, maxLength: 128}
+      content:
+        application/json:
+          schema: {$ref: ../schemas/Worker.yaml}
+    default: {$ref: ../../../common/v1/responses/Problem.yaml}
+  x-awerk-audit:
+    records: []
+    why: The call changes nothing, reads no secret's value, and grants no credential.
+patch:
+  operationId: updateWorker
+  summary: Change the labels that people set on a worker.
+  description: >-
+    All of the patch applies, or none of it. A worker that changed since the read gets RevisionMismatch, and a
+    request without If-Match gets PreconditionRequired.
+  parameters:
+    - {$ref: ../../../common/v1/parameters/IfMatch.yaml}
+  requestBody:
+    required: true
+    content:
+      application/json-patch+json:
+        schema: {$ref: ../schemas/UpdateWorkerRequest.yaml}
+  responses:
+    "200":
+      description: The worker as it is then.
+      headers:
+        ETag:
+          description: The tag that the next change needs.
+          required: true
+          schema: {type: string, maxLength: 128}
+      content:
+        application/json:
+          schema: {$ref: ../schemas/Worker.yaml}
+    default: {$ref: ../../../common/v1/responses/Problem.yaml}
+  x-awerk-audit:
+    records: []
+    why: The server writes no audit record for a change to a worker.
+delete:
+  operationId: removeWorker
+  summary: Remove a worker.
+  description: >-
+    A worker that changed since the read gets RevisionMismatch.
+  parameters:
+    - {$ref: ../../../common/v1/parameters/IfMatch.yaml}
+  responses:
+    "200":
+      description: The removed worker.
+      content:
+        application/json:
+          schema: {$ref: ../schemas/WorkerRemoval.yaml}
+    default: {$ref: ../../../common/v1/responses/Problem.yaml}
+  x-awerk-audit:
+    records: []
+    why: This bootstrap has no audit log.

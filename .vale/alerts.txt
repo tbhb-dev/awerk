@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+# Pages that had Vale alerts when //:vale_test started to fail, with their number.
+# Never raise a number or add a line. After fixing a page, its line can change or go,
+# but that can wait, so that two fixes do not conflict here.

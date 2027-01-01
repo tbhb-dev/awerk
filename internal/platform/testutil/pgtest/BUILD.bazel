@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "pgtest",
+    srcs = ["pgtest.go"],
+    importpath = "go.tbhb.dev/awerk/internal/platform/testutil/pgtest",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/platform/database",
+        "//internal/platform/database/postgres",
+    ],
+)
+
+go_test(
+    name = "pgtest_test",
+    srcs = ["pgtest_test.go"],
+    deps = [":pgtest"],
+)
+
+repo_files()

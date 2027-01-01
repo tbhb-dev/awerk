@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+description: >-
+  What the worker of the certificate says about itself. Only a higher run or a higher sequence in the same run can
+  replace the saved report. A report never creates or renames a worker.
+type: object
+additionalProperties: false
+required: [run, sequence, version, labels, capacity, allocatable, conditions]
+properties:
+  run:
+    description: Increases each time the worker starts.
+    type: integer
+    minimum: 1
+    maximum: 9007199254740991
+  sequence:
+    description: The number of this report within the run.
+    type: integer
+    minimum: 1
+    maximum: 9007199254740991
+  version:
+    description: The worker's version of awerk.
+    type: string
+    minLength: 1
+    maxLength: 128
+  labels: {$ref: ./WorkerReportLabels.yaml}
+  capacity:
+    $ref: ../../../workers/v1/schemas/WorkerResources.yaml
+    description: What the computer has.
+  allocatable:
+    $ref: ../../../workers/v1/schemas/WorkerResources.yaml
+    description: What remains for the worker after the owner's reserve.
+  conditions:
+    description: Whether the worker is ready to poll its task queue.
+    type: array
+    minItems: 1
+    maxItems: 1
+    items: {$ref: ./WorkerReportCondition.yaml}

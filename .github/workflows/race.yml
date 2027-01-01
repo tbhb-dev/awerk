@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+# Runs the Go tests with the race detector after a merge. Pull requests and the
+# merge queue don't wait for it, so respond when main goes red. A run that's
+# going finishes, and only the newest push waits behind it.
+#
+name: Race detector
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: race-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  race:
+    name: Run the Go tests with the race detector
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Bazel
+        uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab  # 0.19.2
+      - run: bazel test --config=ci --config=race --keep_going //...

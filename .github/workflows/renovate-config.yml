@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+name: Renovate config
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/renovate*.yml"
+      - "ci/renovate/**"
+      - "renovate.json5"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/renovate*.yml"
+      - "ci/renovate/**"
+      - "renovate.json5"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Renovate configuration
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash ci/renovate/check-log_test.sh
+      - run: bash ci/renovate/renovate_validator_test.sh

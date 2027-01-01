@@ -1,0 +1,42 @@
+{
+  "language": "en",
+  "ignorePaths": [
+    "vendor/**",
+    ".cspell.jsonc",
+    "**/node_modules/**",
+    "design/packages/**",
+    "docs/packages/**",
+    "design/toolchain/**",
+    "**/dist/**",
+    "docs/.astro/**",
+    ".vale/**",
+    ".bazel-*/**",
+    "bazel-*/**",
+    "**/go.sum",
+    "LICENSE",
+    "LICENSES/**",
+    "**/*.lock",
+    "pnpm-lock.yaml",
+    "**/testdata/**",
+    "**/gen.go",
+    "**/gen.ts"
+  ],
+  "dictionaryDefinitions": [
+    {
+      "name": "project",
+      "path": "./.cspell-words.txt",
+      "addWords": true
+    }
+  ],
+  "dictionaries": [
+    "project",
+    "golang",
+    "python"
+  ],
+  "ignoreRegExpList": [
+    "/GHSA-[a-z0-9-]+/gi",
+    "/%s(?=computer)/g",
+    "/\\b[0-9a-f]{32,}\\b/g",
+    "/[0-9][0-9abcdefghjkmnpqrstvwxyz]{25}\\b/g"
+  ]
+}

@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+name: Prune development releases
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Delete the awerk development bundles and tags selected by the retention policy
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: prune-awerk-releases
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: >-
+      github.repository == 'tbhb-dev/awerk' && github.ref == 'refs/heads/main' &&
+      vars.AWERK_RELEASE_PRUNING_ENABLED == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Print the retention plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I ci/release/prune.py
+
+  apply:
+    if: inputs.apply
+    needs: plan
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    environment: awerk-release-pruning
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Apply the retention policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AWERK_RELEASE_PRUNING_ENABLED: ${{ vars.AWERK_RELEASE_PRUNING_ENABLED }}
+        run: python3 -I ci/release/prune.py --apply

@@ -1,0 +1,197 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+# Deletes a closed pull request's pr-N Previews and marks its preview
+# deployments inactive. It runs from main, so it can use
+# the main-only awerk-docs-previews environment, and it checks out main alone:
+# no pull request code runs here. It starts three ways:
+# - workflow_run of previews-closed.yml: finds the pull request by its head commit.
+# - schedule: sweeps for closed pull requests whose preview deployments are still
+#   active. GitHub starts no pull_request run for some closes, such as a pull
+#   request with no merge ref.
+# - workflow_dispatch: cleans one closed pull request by number.
+name: Previews cleanup
+
+on:
+  workflow_run:  # zizmor: ignore[dangerous-triggers] checks out main only and runs no pull request code
+    workflows: [Previews closed]
+    types: [completed]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Closed pull request number
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    name: Find closed pull requests
+    if: >-
+      github.repository == 'tbhb-dev/awerk' && github.ref == 'refs/heads/main' &&
+      vars.AWERK_DOCS_HOSTING_ENABLED == 'true' &&
+      (github.event_name != 'workflow_run' || (
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      deployments: read
+      pull-requests: read
+    outputs:
+      targets: ${{ steps.find.outputs.targets }}
+      prs: ${{ steps.find.outputs.prs }}
+    steps:
+      - name: List the pull requests and sites to clean
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          INPUT_PR: ${{ inputs.pr }}
+        run: |
+          closed() {  # Prints N when pull request N is closed, targets main, and comes from this repository.
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$1" --jq "select(.state == \"closed\" and .base.ref == \"main\"
+              and .head.repo.full_name == \"$GITHUB_REPOSITORY\") | .number"
+          }
+          docs() { echo "$1 docs"; }
+          case $EVENT in
+            workflow_run)
+              # commits/SHA/pulls omits pull requests closed without merging, so look up by head branch.
+              head=$(jq -rn --arg b "${GITHUB_REPOSITORY%%/*}:$BRANCH" '$b | @uri')
+              pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=closed&base=main&head=$head" \
+                --jq "[.[] | select(.state == \"closed\" and .base.ref == \"main\" and .head.sha == \"$SHA\"
+                  and .head.repo.full_name == \"$GITHUB_REPOSITORY\") | .number] | first // empty")
+              # A pull request reopened before this ran is open again: leave its previews alone.
+              if [[ $pr =~ ^[1-9][0-9]*$ ]]; then docs "$pr" >"$RUNNER_TEMP/targets"
+              else echo "::notice::no closed pull request into main has head $SHA"; : >"$RUNNER_TEMP/targets"; fi;;
+            workflow_dispatch)
+              [[ $INPUT_PR =~ ^[1-9][0-9]*$ ]] && c=$(closed "$INPUT_PR")
+              [[ ${c:-} == "$INPUT_PR" ]] || { echo "$INPUT_PR is not a closed pull request into main" >&2; exit 1; }
+              docs "$INPUT_PR" >"$RUNNER_TEMP/targets";;
+            schedule)
+              : >"$RUNNER_TEMP/targets"
+              # Newest deployment per pull request, including failed deployments.
+              gh api "repos/$GITHUB_REPOSITORY/deployments?environment=preview-docs&per_page=100" \
+                --jq '[.[] | select(.description | test("^pr-[1-9][0-9]* preview of docs( failed)?$"))]
+                  | unique_by(.description | rtrimstr(" failed")) | .[]
+                  | "\(.id) \(.description | ltrimstr("pr-") | split(" ")[0])"' |
+              while read -r id pr; do
+                state=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses?per_page=1" --jq '.[0].state // ""')
+                [[ $state == success || $state == failure ]] || continue
+                c=$(closed "$pr")
+                if [[ $c == "$pr" ]]; then docs "$pr" >>"$RUNNER_TEMP/targets"; fi
+              done
+              ;;
+          esac
+          targets=$(jq -Rnc '[inputs | split(" ") | {pr: .[0], site: .[1]}]' <"$RUNNER_TEMP/targets")
+          echo "targets=$targets" | tee -a "$GITHUB_OUTPUT"
+          prs=$(jq -c 'map(.pr | tonumber) | unique' <<< "$targets")
+          echo "prs=$prs" >>"$GITHUB_OUTPUT"
+
+  cleanup:
+    name: Delete pr-${{ matrix.pr }} ${{ matrix.site }}
+    needs: resolve
+    if: needs.resolve.outputs.targets != '[]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    environment: awerk-docs-previews
+    # Share the deploy's group, so closing cancels a deploy still in flight before the delete.
+    concurrency:
+      group: previews-deploy-${{ matrix.pr }}-${{ matrix.site }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      deployments: write
+      pull-requests: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.resolve.outputs.targets) }}
+    env:
+      SITE: ${{ matrix.site }}
+      PR: ${{ matrix.pr }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Check that the pull request is still closed
+        id: closed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ $PR =~ ^[1-9][0-9]*$ ]] || { echo "invalid pull request number" >&2; exit 1; }
+          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)
+          echo "state=$state" >>"$GITHUB_OUTPUT"
+      - name: Set up Node for Wrangler
+        if: steps.closed.outputs.state == 'closed'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: '24'
+      - name: Install Wrangler
+        if: steps.closed.outputs.state == 'closed'
+        working-directory: ci/previews
+        run: npm ci --ignore-scripts --no-fund --no-audit
+      - name: Delete the pr-${{ env.PR }} Preview
+        if: steps.closed.outputs.state == 'closed'
+        working-directory: ci/previews/${{ matrix.site }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_DOCS }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+          WRANGLER_HIDE_BANNER: "true"
+        run: |
+          # A pull request that never changed this site has no Preview to delete.
+          if ! ../node_modules/.bin/wrangler preview delete --name "pr-${PR}" --skip-confirmation \
+            >"$RUNNER_TEMP/out" 2>&1; then
+            grep -Eq 'Preview not found|code: 10025' "$RUNNER_TEMP/out" || { cat "$RUNNER_TEMP/out" >&2; exit 1; }
+          fi
+      - name: Mark the preview deployments inactive
+        if: steps.closed.outputs.state == 'closed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Every push made a deployment; previews-deploy.yml names its pull request in the description.
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=preview-$SITE&per_page=100" --paginate \
+            --jq ".[] | select(.description == \"pr-$PR preview of $SITE\"
+              or .description == \"pr-$PR preview of $SITE failed\") | .id"); do
+            gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" -X POST -f state=inactive >/dev/null
+          done
+
+  comment:
+    name: Update preview comment for pr-${{ matrix.number }}
+    needs: [resolve, cleanup]
+    if: ${{ !cancelled() && needs.resolve.result == 'success' && needs.resolve.outputs.prs != '[]' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: read
+      pull-requests: write
+    # Both workflows read the deployment records under the same per-PR lock.
+    concurrency:
+      group: previews-comment-${{ matrix.number }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        number: ${{ fromJSON(needs.resolve.outputs.prs) }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Refresh the preview comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ matrix.number }}
+        run: python3 -I ci/previews/comment.py "$PR_NUMBER"

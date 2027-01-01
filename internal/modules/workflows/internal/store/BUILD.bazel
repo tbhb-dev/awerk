@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "store",
+    srcs = ["store.go"],
+    embedsrcs = [
+        "migrate/postgresql/20270101000000_create_workflows.sql",
+        "migrate/sqlite/20270101000000_create_workflows.sql",
+    ],
+    importpath = "go.tbhb.dev/awerk/internal/modules/workflows/internal/store",
+    visibility = ["//internal/modules/workflows:__subpackages__"],
+    deps = [
+        "//internal/modules/workflows",
+        "//internal/modules/workflows/internal/domain",
+        "//internal/platform/database",
+    ],
+)
+
+go_test(
+    name = "store_test",
+    srcs = ["store_test.go"],
+    deps = [
+        ":store",
+        "//internal/modules/workflows",
+        "//internal/modules/workflows/awerkserver",
+        "//internal/modules/workflows/internal/domain",
+        "//internal/platform/database",
+        "//internal/platform/testutil/pgtest",
+        "//internal/platform/testutil/sqlitetest",
+        "//internal/platform/typeid",
+        "//sdk/go/workflows",
+    ],
+)
+
+repo_files()

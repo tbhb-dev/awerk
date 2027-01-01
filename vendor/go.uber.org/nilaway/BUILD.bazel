@@ -1,0 +1,15 @@
+load("//:vendor.bzl", "vendored_library")
+
+vendored_library(
+    name = "nilaway",
+    srcs = ["nilaway.go"],
+    importmap = "go.tbhb.dev/awerk/vendor/go.uber.org/nilaway",
+    importpath = "go.uber.org/nilaway",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//vendor/go.uber.org/nilaway/accumulation",
+        "//vendor/go.uber.org/nilaway/config",
+        "//vendor/go.uber.org/nilaway/util/analysishelper",
+        "//vendor/golang.org/x/tools/go/analysis",
+    ],
+)

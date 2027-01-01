@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "name": "awerk",
+  "scripts": {
+    "bootstrap": "sh design/bootstrap.sh"
+  }
+}

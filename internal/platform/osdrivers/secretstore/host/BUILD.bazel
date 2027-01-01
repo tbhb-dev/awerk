@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "host",
+    srcs = [
+        "doc.go",
+        "new_darwin.go",
+        "new_other.go",
+        "new_windows.go",
+        "store.go",
+    ],
+    importpath = "go.tbhb.dev/awerk/internal/platform/osdrivers/secretstore/host",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/platform/osdrivers/secretstore/secret",
+    ] + select({
+        "@rules_go//go/platform:darwin": [
+            "//internal/platform/osdrivers/secretstore/macos",
+        ],
+        "@rules_go//go/platform:ios": [
+            "//internal/platform/osdrivers/secretstore/macos",
+        ],
+        "@rules_go//go/platform:windows": [
+            "//internal/platform/osdrivers/secretstore/windows",
+        ],
+        "//conditions:default": [],
+    }),
+)
+
+go_test(
+    name = "host_test",
+    srcs = ["host_test.go"],
+    deps = [":host"],
+)
+
+repo_files()

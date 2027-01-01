@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+type: Event
+title: To terminate one
+description: To terminate two.
+x-awerk-id: terminate  # not prose
+x-awerk-event-sent-when: programs terminate

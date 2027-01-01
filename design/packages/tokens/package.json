@@ -1,0 +1,18 @@
+{
+  "name": "@afakt/tokens",
+  "private": false,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./tokens.css": "./tokens.css",
+    "./extension/*.json": "./extension/*.json",
+    "./values": { "types": "./values.d.mts", "default": "./values.mjs" },
+    "./values.json": "./values.json",
+    "./fonts/*": "./fonts/*",
+    "./fonts.css": "./fonts.css"
+  },
+  "dependencies": {
+    "@ibm/plex-mono": "2.5.0",
+    "@ibm/plex-sans": "2.0.0"
+  }
+}

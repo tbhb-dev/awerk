@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules_playwright//:defs.bzl", "playwright_js_test")
+load("//design:project.bzl", "design_project")
+
+package(default_visibility = ["//design/packages/ui:__subpackages__"])
+
+design_project(
+    name = "DataTable",
+    srcs = [
+        "DataTable.tsx",
+        "StaleRuns.example.tsx",
+        "index.ts",
+    ],
+    assets = ["DataTable.css"],
+    declaration = True,
+    emit_declaration_only = True,
+    no_emit = False,
+    preserve_jsx = False,
+    resolve_json_module = True,
+    tsconfig = "//design:tsconfig",
+    deps = [
+        "//design/packages/ui:node_modules/@types/react",
+        "//design/packages/ui:node_modules/react",
+        "//design/packages/ui:node_modules/react-aria-components",
+        "//design/packages/ui/Designed:styles",
+        "//design/packages/ui/RecordText",
+        "//design/packages/ui/Time",
+    ],
+)
+
+design_project(
+    name = "DataTable_tests",
+    testonly = True,
+    srcs = ["DataTable.stories.tsx"],
+    declaration = True,
+    emit_declaration_only = True,
+    no_emit = False,
+    preserve_jsx = False,
+    resolve_json_module = True,
+    tsconfig = "//design:tsconfig",
+    deps = [
+        ":DataTable",
+        "//design:node_modules/storybook",
+        "//design/packages/fixtures",
+        "//design/packages/ui:node_modules/@types/react",
+        "//design/packages/ui:node_modules/react",
+        "//design/packages/ui/Time",
+    ],
+)
+
+playwright_js_test(
+    name = "browser_test",
+    chdir = "design",
+    data = [
+        "//design:node_modules/playwright",
+        "//design:node_modules/vite",
+        "//design:storybook_dist",
+    ],
+    entry_point = "DataTable.browser.test.mjs",
+)

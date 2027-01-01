@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="awerk">
+  <title>awerk</title>
+  <!-- Cyan 12, 9 and dark 12 from the design system. -->
+  <rect width="48" height="48" rx="12" fill="#0d3c48"/>
+  <path d="M33 23a11 11 0 1 1-11-11h9" fill="none" stroke="#00a2c7" stroke-width="6" stroke-linecap="round"/>
+  <path d="M16 32a11 11 0 0 0 17-9v11" fill="none" stroke="#b6ecf7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="34" cy="12" r="4" fill="#b6ecf7"/>
+</svg>

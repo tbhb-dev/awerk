@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "service",
+    srcs = ["service.go"],
+    importpath = "go.tbhb.dev/awerk/internal/modules/awerkdistrib/internal/cli/awerkup/service",
+    visibility = ["//internal/modules/awerkdistrib:__subpackages__"],
+    deps = [
+        "//internal/modules/awerkdistrib/internal/cli/awerkup/service/disable",
+        "//internal/modules/awerkdistrib/internal/cli/awerkup/service/enable",
+        "//internal/platform/cli",
+        "//vendor/github.com/spf13/cobra",
+    ],
+)
+
+go_test(
+    name = "service_test",
+    srcs = ["service_test.go"],
+    deps = [
+        ":service",
+        "//internal/modules/awerkdistrib/internal/cli/awerkup/service/disable",
+        "//internal/modules/awerkdistrib/internal/cli/awerkup/service/enable",
+        "//internal/platform/cli",
+    ],
+)
+
+repo_files()

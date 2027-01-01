@@ -1,0 +1,5 @@
+/* The shared theme masks its mark in the title color. Keep both cyan tones. */
+header .site-title::before {
+  mask: none;
+  background: url('/favicon.svg') center / contain no-repeat;
+}

@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "releasefeed",
+    srcs = [
+        "releasefeed.go",
+        "state.go",
+    ],
+    importpath = "go.tbhb.dev/awerk/internal/modules/awerkdistrib/internal/adapters/releasefeed",
+    visibility = ["//internal/modules/awerkdistrib:__subpackages__"],
+    deps = [
+        "//internal/modules/awerkdistrib/internal/domain",
+        "//internal/platform/osdrivers/files",
+        "//vendor/github.com/theupdateframework/go-tuf/v2/metadata",
+        "//vendor/github.com/theupdateframework/go-tuf/v2/metadata/config",
+        "//vendor/github.com/theupdateframework/go-tuf/v2/metadata/fetcher",
+        "//vendor/github.com/theupdateframework/go-tuf/v2/metadata/trustedmetadata",
+        "//vendor/github.com/theupdateframework/go-tuf/v2/metadata/updater",
+    ],
+)
+
+go_test(
+    name = "releasefeed_test",
+    srcs = [
+        "expired_test.go",
+        "releasefeed_test.go",
+    ],
+    data = glob(["testdata/**"]),
+    deps = [
+        ":releasefeed",
+        "//internal/modules/awerkdistrib/awerkdistribtest",
+        "//internal/modules/awerkdistrib/internal/domain",
+        "//vendor/github.com/sigstore/sigstore/pkg/signature",
+        "//vendor/github.com/theupdateframework/go-tuf/v2/metadata",
+        "//vendor/pgregory.net/rapid",
+    ],
+)
+
+repo_files()

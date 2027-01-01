@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright Tony Burns
+
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices"],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/vendor/**",
+    "**/examples/**",
+    "**/__tests__/**",
+    "**/test/**",
+    "**/tests/**",
+    "**/__fixtures__/**",
+    "**/testdata/**",
+    "**/.mise/locks/**"
+  ],
+  "platformCommit": "enabled",
+  "automerge": false,
+  "platformAutomerge": false,
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 2,
+  "rebaseWhen": "conflicted",
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "minimumReleaseAge": null,
+    "automerge": false
+  },
+  "osvVulnerabilityAlerts": true,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "dependencyDashboardApproval": true,
+    "schedule": ["at any time"]
+  },
+  "bazel": {
+    "managerFilePatterns": [
+      "/(^|/)WORKSPACE(|\\.bazel|\\.bzlmod)$/",
+      "/\\.WORKSPACE\\.bazel$/",
+      "/\\.bzl$/",
+      "/(^|/)MODULE\\.bazel$/",
+      "/\\.MODULE\\.bazel$/"
+    ]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Vale packages in .vale.ini",
+      "managerFilePatterns": ["/(^|/)\\.vale\\.ini$/"],
+      "matchStrings": [
+        "https://github\\.com/(?<packageName>[^/\\s]+/[^/\\s]+)/releases/download/(?<currentValue>[^/\\s]+)/"
+      ],
+      "depNameTemplate": "{{{packageName}}}",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Renovate image in the validator and Renovate workflow",
+      "managerFilePatterns": [
+        "/^ci/renovate/renovate_validator_test\\.sh$/",
+        "/^\\.github/workflows/renovate\\.yml$/"
+      ],
+      "matchStrings": [
+        "(?<depName>ghcr.io/renovatebot/renovate):(?<currentValue>[0-9.]+)@(?<currentDigest>sha256:[a-f0-9]+)"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "postUpdateOptions": ["gomodTidy", "gomodSkipVendor"],
+  "packageRules": [
+    {
+      "description": "Wait five days before proposing regular dependency updates",
+      "matchUpdateTypes": ["major", "minor", "patch", "digest"],
+      "minimumReleaseAge": "5 days"
+    },
+    {
+      "description": "Group smaller GitHub Actions and mise pin updates",
+      "matchManagers": ["github-actions", "mise"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "groupName": "pins",
+      "schedule": ["* 0-11 * * *"]
+    },
+    {
+      "description": "Keep the workspace package manager in sync with mise",
+      "matchManagers": ["mise", "npm"],
+      "matchPackageNames": ["pnpm"],
+      "matchFileNames": ["mise.toml", "package.json"],
+      "groupName": "pnpm"
+    },
+    {
+      "description": "mise tool pins are written without a v prefix",
+      "matchManagers": ["mise"],
+      "extractVersion": "^v?(?<version>.+)$"
+    },
+    {
+      "description": "Update both Renovate image pins together",
+      "matchDepNames": ["ghcr.io/renovatebot/renovate"],
+      "groupName": "renovate"
+    },
+    {
+      "description": "Update Bazel modules together and refresh the lockfile during review",
+      "matchManagers": ["bazel-module"],
+      "matchDepTypes": ["bazel_dep"],
+      "groupName": "bazel modules",
+      "skipArtifactsUpdate": true
+    },
+    {
+      "description": "Group Go dependencies separately from the Go toolchain",
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["require", "indirect"],
+      "groupName": "go deps"
+    },
+    {
+      "matchDatasources": ["golang-version"],
+      "groupName": "go toolchain"
+    },
+    {
+      "description": "Buildifier executable and Bazel module",
+      "matchManagers": ["mise", "bazel-module"],
+      "matchDepNames": ["buildifier", "buildifier_prebuilt"],
+      "groupName": "buildifier"
+    }
+  ]
+}

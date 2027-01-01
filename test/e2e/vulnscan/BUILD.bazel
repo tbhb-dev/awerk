@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_test")
+
+repo_files()
+
+go_test(
+    name = "vulnscan_test",
+    srcs = ["vulnscan_test.go"],
+    data = ["//cmd/awerk-dev"],  # keep: the tests run the linked binary
+    embedsrcs = ["testdata/osv-scanner"],
+    env = {"AWERK_DEV_TEST_BINARY": "$(rootpath //cmd/awerk-dev)"},
+    rundir = ".",
+)

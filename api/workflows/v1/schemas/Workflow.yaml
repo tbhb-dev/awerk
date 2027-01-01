@@ -1,0 +1,20 @@
+# cspell:ignore hjkmnp
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+description: A stored workflow.
+type: object
+additionalProperties: false
+required: [id, name]
+properties:
+  id:
+    description: The workflow's TypeID.
+    type: string
+    pattern: '^workflow_[0-7][0-9a-hjkmnp-tv-z]{25}$'
+    maxLength: 35
+  name:
+    description: The workflow's name.
+    type: string
+    minLength: 1
+    maxLength: 255

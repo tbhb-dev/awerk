@@ -1,0 +1,65 @@
+.lv {
+  margin: var(--afakt-space-16);
+  padding: var(--afakt-space-12);
+  background: var(--afakt-color-surface-level-1);
+  border-radius: var(--afakt-shape-panel-corner);
+  color: var(--afakt-color-fg-default);
+  font: var(--afakt-text-body-medium);
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.lv-tools, .lv-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--afakt-space-8);
+  align-items: center;
+}
+.lv-tools input, .lv-count b {
+  border: var(--afakt-stroke-rule-width) solid var(--afakt-color-border-control);
+  color: var(--afakt-color-fg-default);
+  background: var(--afakt-color-surface-canvas);
+  font: var(--afakt-text-code-small);
+  font-variant-numeric: tabular-nums;
+  padding: var(--afakt-space-4) var(--afakt-space-8);
+}
+.lv-tools input { min-width: 0; flex: 1 1 var(--afakt-layout-width-search); }
+.lv-count, .lv-count b[data-zero=true], .lv-row time { color: var(--afakt-color-fg-muted); }
+.lv-count b[data-zero=false] { font-weight: var(--afakt-font-weight-light); }
+.lv-view {
+  margin-top: var(--afakt-space-12);
+  height: var(--afakt-layout-height-log);
+  overflow: auto;
+  background: var(--afakt-color-surface-canvas);
+  font: var(--afakt-text-code-small);
+  font-variant-numeric: tabular-nums;
+}
+.lv-row button:focus-visible {
+  outline: var(--afakt-stroke-focus-width) solid var(--afakt-color-border-focus);
+  outline-offset: var(--afakt-stroke-focus-inset-offset);
+}
+.lv-row {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: 8ch max-content minmax(0, 1fr);
+  column-gap: var(--afakt-space-12);
+  align-items: start;
+  padding-block: var(--afakt-space-4);
+  white-space: pre-wrap;
+}
+.lv-row[data-wrap=false] { white-space: pre; }
+.lv-row[data-selected=true], .lv-row:hover { background: var(--afakt-color-surface-selected); }
+.lv-row button {
+  font: inherit;
+  background: transparent;
+  color: var(--afakt-color-accent-fg);
+  text-align: end;
+  border: none;
+  padding: 0 var(--afakt-space-4);
+  cursor: pointer;
+}
+.lv-row strong { color: var(--afakt-color-fg-invalid); }
+@container (width < 60ch) {
+  .lv-row { grid-template-columns: 8ch minmax(0, 1fr); }
+  .lv-row > div { grid-column: 1 / -1; padding-inline: var(--afakt-space-8); }
+}

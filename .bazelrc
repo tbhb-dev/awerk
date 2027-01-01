@@ -1,0 +1,11 @@
+common --downloader_config=third_party/zig-downloader.cfg
+common --symlink_prefix=.bazel-
+common --nosandbox_default_allow_network
+common:ci --announce_rc
+test --test_output=errors
+test --test_timeout=60,180,300,900
+common:race --@rules_go//go/config:race
+common:race --@rules_go//go/config:pure=false
+test:race --build_tests_only
+test:race --test_lang_filters=go
+test:race --flaky_test_attempts=1

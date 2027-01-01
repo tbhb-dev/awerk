@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "worker",
+    srcs = [
+        "client.go",
+        "gen.go",
+    ],
+    importpath = "go.tbhb.dev/awerk/sdk/go/worker",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//sdk/go",
+        "//sdk/go/common",
+        "//sdk/go/workers",
+        "//vendor/github.com/oapi-codegen/runtime",
+    ],
+)
+
+repo_files()
+
+exports_files(
+    [
+        "gen.go",
+        "oapi.cfg.yaml",
+    ],
+    visibility = ["//api:__subpackages__"],
+)

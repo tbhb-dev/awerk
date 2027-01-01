@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "awerkdistrib",
+    srcs = ["doc.go"],
+    importpath = "go.tbhb.dev/awerk/internal/modules/awerkdistrib",
+    visibility = ["//:__subpackages__"],
+)
+
+repo_files()

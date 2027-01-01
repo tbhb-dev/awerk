@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@afakt_rules_astro//:defs.bzl", "astro_build", "astro_dev")
+load("@design_npm//:defs.bzl", "npm_link_all_packages")
+
+exports_files(["package.json"])
+
+npm_link_all_packages(name = "node_modules")
+
+filegroup(
+    name = "fault_pages",
+    srcs = glob(
+        ["src/content/docs/knowledge/engineering/faults/*.md"],
+        allow_empty = True,
+    ),
+    visibility = ["//rules/awerkdev:__pkg__"],
+)
+
+astro_build(
+    name = "dist",
+    srcs = glob([
+        "src/**",
+        "public/**",
+    ]) + [
+        "astro.config.mjs",
+        "package.json",
+        "//design:logo",
+    ],
+    node_modules = ":node_modules",
+)
+
+astro_dev(
+    name = "dev",
+    node_modules = ":node_modules",
+)
+
+repo_files()

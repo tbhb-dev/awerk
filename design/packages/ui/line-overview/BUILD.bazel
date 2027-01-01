@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules_design//:defs.bzl", "elk_layout")
+load("//design:project.bzl", "design_project")
+
+package(default_visibility = ["//design/packages/ui:__subpackages__"])
+
+elk_layout(
+    name = "generate",
+    out = "layout.json",
+    graph = "routes.ts",
+    options = {
+        "node": {
+            "width": 132,
+            "height": 132,
+        },
+        # IBM Plex Mono advances 0.6 em. Padding leaves room for the halo and arrow.
+        "label": {
+            "char_width": 8.4,
+            "padding": 16,
+            "height": 22,
+        },
+        "layout": {
+            "elk.algorithm": "layered",
+            "elk.direction": "RIGHT",
+            "elk.edgeRouting": "ORTHOGONAL",
+            "elk.layered.cycleBreaking.strategy": "MODEL_ORDER",
+            "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
+            "elk.layered.crossingMinimization.forceNodeModelOrder": "true",
+            "elk.layered.spacing.nodeNodeBetweenLayers": "8",
+            "elk.spacing.edgeNode": "16",
+            "elk.layered.spacing.edgeNodeBetweenLayers": "6",
+            "elk.spacing.edgeLabel": "6",
+            "elk.layered.edgeLabels.sideSelection": "SMART_UP",
+        },
+    },
+    visibility = ["//design:__subpackages__"],
+)
+
+design_project(
+    name = "line-overview",
+    srcs = [
+        "IssueRoute.example.tsx",
+        "StaleRoute.example.tsx",
+        "index.ts",
+        "layout.json",
+        "line-overview.tsx",
+        "primitives.tsx",
+        "routes.ts",
+    ],
+    assets = [
+        "line-overview.css",
+        "primitives.css",
+    ],
+    declaration = True,
+    emit_declaration_only = True,
+    no_emit = False,
+    preserve_jsx = False,
+    resolve_json_module = True,
+    tsconfig = "//design:tsconfig",
+    deps = [
+        "//design/packages/ui:node_modules/@types/react",
+        "//design/packages/ui:node_modules/react",
+        "//design/packages/ui/CountBadge",
+        "//design/packages/ui/RecordText",
+        "//design/packages/ui/Time",
+    ],
+)
+
+design_project(
+    name = "line-overview_tests",
+    testonly = True,
+    srcs = [
+        "LineOverview.stories.tsx",
+        "line-overview.stories.tsx",
+    ],
+    declaration = True,
+    emit_declaration_only = True,
+    no_emit = False,
+    preserve_jsx = False,
+    resolve_json_module = True,
+    tsconfig = "//design:tsconfig",
+    deps = [
+        ":line-overview",
+        "//design:node_modules/storybook",
+        "//design/packages/fixtures",
+        "//design/packages/ui:node_modules/@types/react",
+        "//design/packages/ui:node_modules/react",
+        "//design/packages/ui/Charts",
+    ],
+)

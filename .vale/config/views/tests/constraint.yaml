@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+type: Constraint
+x-awerk-id: terminate  # not prose
+x-awerk-constraint:
+  imposed-by: terminate  # not prose
+  fact: requires programs to terminate
+x-awerk-consequence: Programs terminate.
+x-awerk-look-again: When programs terminate

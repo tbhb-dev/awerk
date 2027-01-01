@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+---
+openapi: 3.2.0
+info: {title: awerk worker, version: v1}
+paths:
+  /v1/join: {$ref: ./paths/join.yaml}
+  /v1/token: {$ref: ./paths/token.yaml}
+  /v1/whoami: {$ref: ./paths/whoami.yaml}
+  /v1/worker-reports: {$ref: ./paths/worker-reports.yaml}

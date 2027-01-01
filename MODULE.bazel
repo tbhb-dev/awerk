@@ -1,0 +1,219 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+module(
+    name = "awerk",
+    bazel_compatibility = [">=9.0.0"],
+)
+
+bazel_dep(name = "rules_go", version = "0.65.0")
+bazel_dep(name = "gazelle", version = "0.54.0")
+bazel_dep(name = "afakt_rules", version = "0.0.0")
+bazel_dep(name = "afakt_rules_python", version = "0.0.0")
+
+_AFAKT = "6a8f87d246829e604f94749af3b09574f152c13b"
+
+_URL = "https://github.com/tbhb-dev/afakt/archive/" + _AFAKT + ".tar.gz"
+
+_INTEGRITY = "sha256-1r4t9+2ArYXrvmqbmYAyuQ/TQWxzpSS9jt8RY3gNplo="
+
+archive_override(
+    module_name = "afakt_rules",
+    integrity = _INTEGRITY,
+    strip_prefix = "afakt-" + _AFAKT + "/rules",
+    urls = [_URL],
+)
+
+archive_override(
+    module_name = "afakt_rules_python",
+    integrity = _INTEGRITY,
+    strip_prefix = "afakt-" + _AFAKT + "/rules/python",
+    urls = [_URL],
+)
+
+python = use_extension("@afakt_rules_python//:extensions.bzl", "python")
+python.project(
+    lock = "@afakt_rules//:uv.lock",
+    pyproject = "@afakt_rules//:pyproject.toml",
+    python_version = "3.15",
+)
+
+go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
+go_sdk.from_file(go_mod = "//:go.mod")
+
+single_version_override(
+    module_name = "rules_go",
+    patch_strip = 1,
+    patches = [
+        "//:third_party/rules_go_cover.patch",
+        "//:third_party/rules_go_nogo.patch",
+    ],
+    version = "0.65.0",
+)
+
+bazel_dep(name = "afakt_rules_playwright", version = "0.0.0")
+archive_override(
+    module_name = "afakt_rules_playwright",
+    integrity = _INTEGRITY,
+    strip_prefix = "afakt-" + _AFAKT + "/rules/playwright",
+    urls = [_URL],
+)
+
+bazel_dep(name = "afakt_rules_go", version = "0.0.0")
+archive_override(
+    module_name = "afakt_rules_go",
+    integrity = _INTEGRITY,
+    strip_prefix = "afakt-" + _AFAKT + "/rules/go",
+    urls = [_URL],
+)
+
+git_override(
+    module_name = "gomodscan_dev",
+    commit = "1d7083e6ee351b0b4d7705c9c2346ad45d43127c",
+    # Adapt the pinned scanner's repo_files loads and expose their dependency.
+    patch_cmds = [
+        r"""sed -i.bak -e 's/[a-z]*_rules\(["/]\)/afakt_rules\1/g' -e '/^bazel_dep(name = "afakt_rules",/s/, dev_dependency = True//' -e '/^tools = use_extension/s/)$/, dev_dependency = True)/' MODULE.bazel""",
+        """find cmd internal -name BUILD.bazel -exec sed -i.bak 's|@[a-z]*_rules//repo:|@afakt_rules//repo:|g' {} +""",
+    ],
+    remote = "https://github.com/tbhb-dev/gomodscan.git",
+)
+
+bazel_dep(name = "rules_shell", version = "0.6.1")
+
+tools = use_extension("@afakt_rules//pins:extensions.bzl", "tools")
+use_repo(tools, "afakt_rules_cog", "afakt_rules_vale")
+
+http_file = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file")
+
+http_file(
+    name = "vale_google",
+    downloaded_file_path = "Google.zip",
+    sha256 = "c1f61ae1c4cee3f2c2ffb2912fbbdff48a02c0e47e114dfd6435b15438171d97",
+    url = "https://github.com/errata-ai/Google/releases/download/v0.7.2/Google.zip",
+)
+
+http_file(
+    name = "vale_write_good",
+    downloaded_file_path = "write-good.zip",
+    sha256 = "3ad8526982566792504ca4dddd33a00c60903d9f57412c23a6cc2ea2433981a1",
+    url = "https://github.com/errata-ai/write-good/releases/download/v0.5.2/write-good.zip",
+)
+
+http_file(
+    name = "vale_proselint",
+    downloaded_file_path = "proselint.zip",
+    sha256 = "1bd1cebca49eb44b3dfcb0745fa3a3d3a8ef62159bd0194dfa55b24b1313f7ce",
+    url = "https://github.com/errata-ai/proselint/releases/download/v0.4.2/proselint.zip",
+)
+
+http_file(
+    name = "vale_ai_tells",
+    downloaded_file_path = "ai-tells.zip",
+    sha256 = "f8d1e981abbfbac1aa092d1623a1ac9bc935f0b15e8071e7a072915abddf0570",
+    url = "https://github.com/tbhb/vale-ai-tells/releases/download/v1.37.0/ai-tells.zip",
+)
+
+http_file(
+    name = "vale_ai_tells_experimental",
+    downloaded_file_path = "ai-tells-experimental.zip",
+    sha256 = "d628f719afead6812028c2a31802d87c7572a931d9b16e94f2874d95e9d597b8",
+    url = "https://github.com/tbhb/vale-ai-tells/releases/download/v1.37.0/ai-tells-experimental.zip",
+)
+
+go_deps = use_extension("@gazelle//:extensions.bzl", "go_deps")
+
+# The generator of the API types, with a go.mod of its own so that its
+# dependencies stay out of the root go.mod and vendor/.
+go_deps.from_file(go_mod = "//third_party/oapi-codegen:go.mod")
+use_repo(go_deps, "com_github_oapi_codegen_oapi_codegen_v2")
+
+lint_selection = use_repo_rule("//rules/awerkdev:lint_selection.bzl", "lint_selection")
+
+lint_selection(name = "lint_selection")
+
+bazel_dep(name = "afakt_rules_astro", version = "0.0.0")
+archive_override(
+    module_name = "afakt_rules_astro",
+    integrity = _INTEGRITY,
+    strip_prefix = "afakt-" + _AFAKT + "/rules/astro",
+    urls = [_URL],
+)
+
+bazel_dep(name = "afakt_rules_storybook", version = "0.0.0")
+archive_override(
+    module_name = "afakt_rules_storybook",
+    integrity = _INTEGRITY,
+    strip_prefix = "afakt-" + _AFAKT + "/rules/storybook",
+    urls = [_URL],
+)
+
+bazel_dep(name = "afakt_rules_design", version = "0.0.0")
+archive_override(
+    module_name = "afakt_rules_design",
+    integrity = _INTEGRITY,
+    strip_prefix = "afakt-" + _AFAKT + "/rules/design",
+    urls = [_URL],
+)
+
+bazel_dep(name = "afakt_rules_tokens", version = "0.0.0")
+archive_override(
+    module_name = "afakt_rules_tokens",
+    integrity = _INTEGRITY,
+    strip_prefix = "afakt-" + _AFAKT + "/rules/tokens",
+    urls = [_URL],
+)
+
+bazel_dep(name = "afakt_rules_typescript", version = "0.0.0")
+archive_override(
+    module_name = "afakt_rules_typescript",
+    integrity = _INTEGRITY,
+    strip_prefix = "afakt-" + _AFAKT + "/rules/typescript",
+    urls = [_URL],
+)
+
+bazel_dep(name = "aspect_rules_js", version = "3.5.2")
+bazel_dep(name = "bazel_lib", version = "3.7.0")
+
+npm = use_extension("@aspect_rules_js//npm:extensions.bzl", "npm")
+npm.npm_translate_lock(
+    name = "design_npm",
+    data = [
+        "//:package.json",
+        "//:pnpm-workspace.yaml",
+        "//api:package.json",
+        "//design:package.json",
+        "//design/packages/fixtures:package.json",
+        "//design/packages/tokens:package.json",
+        "//design/packages/ui:package.json",
+        "//docs:package.json",
+        "//docs/packages/starlight-as-markdown:package.json",
+        "//docs/packages/starlight-breadcrumbs:package.json",
+        "//docs/packages/starlight-d2:package.json",
+        "//docs/packages/starlight-frontmatter:package.json",
+        "//docs/packages/starlight-lightbox:package.json",
+        "//docs/packages/starlight-links:package.json",
+        "//docs/packages/starlight-sidebar:package.json",
+        "//docs/packages/starlight-theme:package.json",
+        "//sdk/ts:package.json",
+        "//web:package.json",
+    ],
+    lifecycle_hooks = {"*": []},
+    pnpm_lock = "//:pnpm-lock.yaml",
+)
+use_repo(npm, "design_npm")
+
+bazel_dep(name = "aspect_rules_ts", version = "3.10.1")
+
+typescript = use_extension("@aspect_rules_ts//ts:extensions.bzl", "typescript")
+typescript.deps(version_from = "//design:package.json")
+use_repo(typescript, "npm_typescript")
+
+bazel_dep(name = "rules_pkg", version = "1.0.1")
+bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "afakt_rules_d2", version = "0.0.0")
+archive_override(
+    module_name = "afakt_rules_d2",
+    integrity = _INTEGRITY,
+    strip_prefix = "afakt-" + _AFAKT + "/rules/diagrams/d2",
+    urls = [_URL],
+)

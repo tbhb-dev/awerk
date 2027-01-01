@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "store",
+    srcs = [
+        "lifecycle.go",
+        "store.go",
+        "worker_change_repo.go",
+        "worker_join_repo.go",
+        "worker_repo.go",
+        "worker_token_repo.go",
+    ],
+    embedsrcs = [
+        "migrate/postgresql/20261230122001_create_workers.sql",
+        "migrate/postgresql/20261231041501_create_worker_tokens.sql",
+        "migrate/sqlite/20261230122001_create_workers.sql",
+        "migrate/sqlite/20261231041501_create_worker_tokens.sql",
+    ],
+    importpath = "go.tbhb.dev/awerk/internal/modules/workers/internal/store",
+    visibility = ["//internal/modules/workers:__subpackages__"],
+    deps = [
+        "//internal/modules/workers",
+        "//internal/platform/database",
+    ],
+)
+
+repo_files()

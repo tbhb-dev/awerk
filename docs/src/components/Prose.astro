@@ -1,0 +1,12 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// Copyright Tony Burns
+
+import { phrases, type InlinePart } from "../records/inline"
+
+type Props = { text: string; parts?: never } | { parts: InlinePart[]; text?: never }
+const parts = Astro.props.parts ?? phrases(Astro.props.text!)
+---
+{parts.map(part => part.kind === "link"
+  ? <a href={part.href}>{part.label.map(label => label.kind === "code" ? <code>{label.value}</code> : label.value)}</a>
+  : part.kind === "code" ? <code>{part.value}</code> : part.value)}
