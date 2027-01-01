@@ -15,6 +15,7 @@ load(
     "vitest_test",
 )
 load("@aspect_rules_js//js:defs.bzl", "js_binary", "js_test")
+load("@bazel_lib//lib:copy_file.bzl", "copy_file")
 load("@design_npm//:defs.bzl", "npm_link_all_packages")
 load("@design_npm//web:vite/package_json.bzl", vite_bin = "bin")
 
@@ -30,9 +31,16 @@ npm_link_all_packages(name = "node_modules")
 
 vite_bin.vite_binary(name = "vite")
 
+copy_file(
+    name = "font_license",
+    src = "@afakt_design//:tokens/fonts/OFL.txt",
+    out = "public/OFL.txt",
+)
+
 vite_build(
     name = "dist",
     srcs = [
+        ":font_license",
         ":repo_files",
         "//design:logo",
     ],

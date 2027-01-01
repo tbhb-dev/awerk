@@ -15,6 +15,7 @@ export default {
   // Readiness of a component, one per story file: draft, experimental, preview, stable or deprecated.
   // Story roles: example renders a docs-site example; test-case is a variant for tests only.
   tags: Object.fromEntries(['draft', 'experimental', 'preview', 'stable', 'deprecated', 'example', 'test-case'].map(tag => [tag, {}])),
+  staticDirs: ['../public'],
   stories: [
     '../afakt/ui/**/*.stories.tsx',
   ],

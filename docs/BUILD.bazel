@@ -3,6 +3,7 @@
 
 load("@afakt_rules//repo:defs.bzl", "repo_files")
 load("@afakt_rules_astro//:defs.bzl", "astro_build", "astro_dev")
+load("@bazel_lib//lib:copy_file.bzl", "copy_file")
 load("@design_npm//:defs.bzl", "npm_link_all_packages")
 
 exports_files(["package.json"])
@@ -18,6 +19,12 @@ filegroup(
     visibility = ["//rules/awerkdev:__pkg__"],
 )
 
+copy_file(
+    name = "font_license",
+    src = "@afakt_design//:tokens/fonts/OFL.txt",
+    out = "public/OFL.txt",
+)
+
 astro_build(
     name = "dist",
     srcs = glob([
@@ -26,6 +33,7 @@ astro_build(
     ]) + [
         "astro.config.mjs",
         "package.json",
+        ":font_license",
         "//design:logo",
     ],
     node_modules = ":node_modules",

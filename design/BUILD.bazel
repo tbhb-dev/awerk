@@ -4,6 +4,7 @@
 load("@afakt_rules//repo:defs.bzl", "repo_files")
 load("@afakt_rules_storybook//:defs.bzl", "storybook_build")
 load("@aspect_rules_ts//ts:defs.bzl", "ts_config")
+load("@bazel_lib//lib:copy_file.bzl", "copy_file")
 load("@bazel_lib//lib:copy_to_bin.bzl", "copy_to_bin")
 load("@design_npm//:defs.bzl", "npm_link_all_packages")
 
@@ -32,9 +33,16 @@ repo_files(exclude_subpackages = [
     "**/node_modules/**",
 ])
 
+copy_file(
+    name = "font_license",
+    src = "@afakt_design//:tokens/fonts/OFL.txt",
+    out = "public/OFL.txt",
+)
+
 storybook_build(
     name = "storybook_dist",
     srcs = [
+        ":font_license",
         ":repo_files",
         "//design/afakt/fixtures:sources",
         "//design/afakt/tokens:bundle",

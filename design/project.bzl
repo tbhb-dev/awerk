@@ -28,7 +28,7 @@ def design_project(name, srcs, deps = [], assets = [], testonly = False, **kwarg
             "values.json",
             "values.mjs",
         ])
-    examples = package.startswith(("design/docs/", "design/storybook", "design/packages/fixtures"))
+    examples = package.startswith(("design/docs/", "design/storybook"))
     ts_project(
         name = name,
         srcs = srcs,
