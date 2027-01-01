@@ -2,9 +2,13 @@ common --downloader_config=third_party/zig-downloader.cfg
 common --symlink_prefix=.bazel-
 common --nosandbox_default_allow_network
 common --remote_header=Bazel-Cache-Repository=tbhb-dev/awerk
+# Bazel 9.3.3 can lose a symlinked Go tool when retrying an interrupted
+# cache download. Restart the build with completed actions preserved.
+common --norewind_lost_inputs
 common --noremote_upload_local_results
 common:ci --remote_timeout=30
 common:ci --remote_retries=1
+common:ci --remote_download_outputs=minimal
 common:ci --announce_rc
 test --test_output=errors
 test --test_timeout=60,180,300,900
