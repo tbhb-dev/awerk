@@ -10,7 +10,7 @@ import hashlib
 import tarfile
 from pathlib import Path
 
-PLATFORMS = ("linux_amd64", "linux_arm64", "darwin_arm64", "windows_amd64")
+PLATFORMS = ("linux_amd64", "linux_arm64", "darwin_arm64", "windows_amd64", "windows_arm64")
 PROGRAMS = ("awerk", "awerk-server", "awerk-worker", "awerkup")
 
 
@@ -23,7 +23,7 @@ def pack(
     destination.mkdir(parents=True, exist_ok=True)
     checksums = []
     for platform in sorted(platforms):
-        suffix = ".exe" if platform == "windows_amd64" else ""
+        suffix = ".exe" if platform.startswith("windows_") else ""
         members = {"LICENSE": (license_file, 0o644)}
         for name in PROGRAMS:
             source = binaries / name / f"{name}-{platform}{suffix}"

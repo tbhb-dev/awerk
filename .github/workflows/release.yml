@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Build and validate Linux release archives
+    name: Build and validate the Linux AMD64 release archive
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -29,8 +29,8 @@ jobs:
         id: bundle
         run: |
           VERSION=$(ci/release/version.sh | sed -n 's/^version=//p')
-          ci/release/build.sh "$VERSION" "$RUNNER_TEMP/release-bin" linux_amd64 linux_arm64
-          python3 ci/release/bundle.py "$RUNNER_TEMP/release-bin" LICENSE "$RUNNER_TEMP/release" linux_amd64 linux_arm64
+          ci/release/build.sh "$VERSION" "$RUNNER_TEMP/release-bin" linux_amd64
+          python3 ci/release/bundle.py "$RUNNER_TEMP/release-bin" LICENSE "$RUNNER_TEMP/release" linux_amd64
           (cd "$RUNNER_TEMP/release" && sha256sum --check --strict SHA256SUMS)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2

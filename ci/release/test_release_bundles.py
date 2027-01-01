@@ -21,7 +21,7 @@ class ReleaseBundlesTest(unittest.TestCase):
             for name in PROGRAMS:
                 (root / name).mkdir()
                 for platform in PLATFORMS:
-                    suffix = ".exe" if platform == "windows_amd64" else ""
+                    suffix = ".exe" if platform.startswith("windows_") else ""
                     (root / name / f"{name}-{platform}{suffix}").write_bytes(
                         f"{name} {platform}\n".encode()
                     )
@@ -36,7 +36,7 @@ class ReleaseBundlesTest(unittest.TestCase):
                     output = (first / filename).read_bytes()
                     self.assertEqual(output, (second / filename).read_bytes())
                     checksums.append(f"{hashlib.sha256(output).hexdigest()}  {filename}")
-                    suffix = ".exe" if platform == "windows_amd64" else ""
+                    suffix = ".exe" if platform.startswith("windows_") else ""
                     expected = {"LICENSE": (b"License\n", 0o644)}
                     expected.update(
                         {

@@ -111,7 +111,7 @@ func (s *Site) Publish(tb testing.TB, files map[string]string, forged bool) rele
 	bundle := s.Put("application/gzip", pack(tb, files))
 	proof := s.Put("application/json", fmt.Appendf(nil, "%s %t", bundle.Digest, forged))
 
-	for _, platform := range []string{"linux_amd64", "linux_arm64", "darwin_arm64", "windows_amd64"} {
+	for _, platform := range []string{"linux_amd64", "linux_arm64", "darwin_arm64", "windows_amd64", "windows_arm64"} {
 		title := "awerk-" + platform + ".tar.gz"
 		bundle.Annotations = map[string]string{ocispec.AnnotationTitle: title}
 		proof.Annotations = map[string]string{ocispec.AnnotationTitle: title + ".sigstore.json"}
