@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Tony Burns
+
+load("@afakt_rules//repo:defs.bzl", "repo_files")
+load("@aspect_rules_js//npm:defs.bzl", "npm_package")
+load("@design_npm//:defs.bzl", "npm_link_all_packages")
+load("//design:afakt.bzl", "stage_sources")
+
+package(default_visibility = ["//design:__subpackages__"])
+
+exports_files(["package.json"])
+
+repo_files(
+    exclude = glob(
+        ["**/*"],
+        allow_empty = True,
+        exclude = [
+            "BUILD.bazel",
+            "package.json",
+        ],
+    ),
+    exclude_subpackages = [
+        "node_modules",
+        "node_modules/**",
+    ],
+)
+
+npm_link_all_packages(name = "node_modules")
+
+stage_sources("fixtures")
+
+npm_package(
+    name = "pkg",
+    srcs = [
+        "package.json",
+        ":sources",
+    ],
+    visibility = ["//visibility:public"],
+)

@@ -8,7 +8,6 @@
     "declaration": true,
     "emitDeclarationOnly": true,
     "isolatedModules": true,
-    "paths": { "@afakt/*": ["./packages/*/index.ts"] },
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,

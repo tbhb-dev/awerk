@@ -1,5 +1,0 @@
-.rx-popover {
-  display: grid;
-  gap: var(--afakt-space-8);
-  max-width: var(--afakt-layout-width-lane);
-}

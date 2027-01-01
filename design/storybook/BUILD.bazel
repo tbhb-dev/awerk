@@ -20,13 +20,13 @@ design_project(
     resolve_json_module = True,
     tsconfig = "//design:tsconfig",
     deps = [
+        "//design:node_modules/@afakt/tokens",
+        "//design:node_modules/@afakt/ui",
         "//design:node_modules/@storybook/addon-docs",
         "//design:node_modules/@storybook/react-vite",
         "//design:node_modules/@types/react",
         "//design:node_modules/react",
         "//design:node_modules/remark-gfm",
         "//design:node_modules/storybook",
-        "//design/packages/tokens",
-        "//design/packages/ui",
     ],
 )

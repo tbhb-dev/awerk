@@ -38,7 +38,7 @@ bazel run //docs:dev
 bazel run //web:dev
 ```
 
-This checkout includes the design system in `design/packages` and the docs plugins in `docs/packages`. To run Astro directly, use `pnpm bootstrap`, then `pnpm --filter @awerk/docs dev`.
+The docs plugins live in `docs/packages`. To run Astro directly, use `pnpm bootstrap` to stage the pinned design packages built by Bazel and install dependencies from the lockfile. Then run `pnpm --filter @awerk/docs dev`.
 
 ## Development tools
 

@@ -17,6 +17,20 @@ _URL = "https://github.com/tbhb-dev/afakt/archive/" + _AFAKT + ".tar.gz"
 
 _INTEGRITY = "sha256-1r4t9+2ArYXrvmqbmYAyuQ/TQWxzpSS9jt8RY3gNplo="
 
+design_sources = use_repo_rule("//design:dependencies.bzl", "design_sources")
+
+design_sources(
+    name = "afakt_design",
+    integrity = _INTEGRITY,
+    manifests = [
+        "//design/afakt/fixtures:package.json",
+        "//design/afakt/tokens:package.json",
+        "//design/afakt/ui:package.json",
+    ],
+    strip_prefix = "afakt-" + _AFAKT + "/design/packages",
+    url = _URL,
+)
+
 archive_override(
     module_name = "afakt_rules",
     integrity = _INTEGRITY,
@@ -182,6 +196,9 @@ npm.npm_translate_lock(
         "//:pnpm-workspace.yaml",
         "//api:package.json",
         "//design:package.json",
+        "//design/afakt/fixtures:package.json",
+        "//design/afakt/tokens:package.json",
+        "//design/afakt/ui:package.json",
         "//design/packages/fixtures:package.json",
         "//design/packages/tokens:package.json",
         "//design/packages/ui:package.json",
