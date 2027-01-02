@@ -99,8 +99,8 @@ importers:
         specifier: 0.7.1
         version: 0.7.1
       playwright:
-        specifier: 1.66.0
-        version: 1.66.0
+        specifier: 1.66.1
+        version: 1.66.1
       postcss:
         specifier: 8.5.35
         version: 8.5.35
@@ -289,8 +289,8 @@ importers:
         specifier: 4.0.0
         version: 4.0.0
       playwright:
-        specifier: 1.66.0
-        version: 1.66.0
+        specifier: 1.66.1
+        version: 1.66.1
       remark-gfm:
         specifier: 4.0.1
         version: 4.0.1
@@ -432,8 +432,8 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.4)
       playwright:
-        specifier: 1.66.0
-        version: 1.66.0
+        specifier: 1.66.1
+        version: 1.66.1
       vite:
         specifier: 8.4.6
         version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
@@ -997,10 +997,6 @@ packages:
       '@headless-tree/core': '*'
       react: '*'
       react-dom: '*'
-
-  '@humanwhocodes/momoa@3.3.17':
-    resolution: {integrity: sha512-wbI7pqRCSLSed8kZoP7CkaSDLi4QTX0O+RQ8WWuVFJZuLgAS4vwjx+M6TioYCl/ZBPXVh+rkegxa3atdLPOsEA==}
-    engines: {node: '>=18'}
 
   '@ibm/plex-mono@2.5.0':
     resolution: {integrity: sha512-STBJIPxPomOYPmBMO7z5TKPJUotAF9u3gAUumTqVgwgrAO+K4FRNh0MlhsoJjKhJKsMbBJR10/bk4inkj/wc1w==}
@@ -2681,55 +2677,8 @@ packages:
   '@tanstack/virtual-core@3.22.5':
     resolution: {integrity: sha512-S29PH98XNywoUuA0nTIu17KFoxWEfz6LqerMTIoSW8UPzWlgZcIixgUd1EgaOpVXOrL3epcOSX75TplSlMal+w==}
 
-  '@terrazzo/cli@2.11.1':
-    resolution: {integrity: sha512-ijigABIUkqzuulW6zS5M0yxr7GbIwmDsJJB/0jwJmJuUsszEOwoS+fVsBqZByGfghernrY0kasP7EuXTw38SHA==}
-    hasBin: true
-
-  '@terrazzo/json-schema-tools@0.3.0':
-    resolution: {integrity: sha512-uF6tpAi+slKtvycLvwZGN1siLUTTqVri1iF2b05Dx1hvYM0WWzUdLC9RD7tAwQ39tTPf9rmI6czA8W0rGB5wUQ==}
-    peerDependencies:
-      '@humanwhocodes/momoa': ^3.0.0
-      yaml-to-momoa: 0.1.0
-    peerDependenciesMeta:
-      yaml-to-momoa:
-        optional: true
-
-  '@terrazzo/parser@2.11.0':
-    resolution: {integrity: sha512-w58Tc5oqtzZGNF5JqHpWU1SeqhYxq1XvigoMm/WFxUQNn0TAFSqQgEllkFfALrjPh5py5QVv4RtAT4oPADg2GQ==}
-    peerDependencies:
-      yaml-to-momoa: 0.1.0
-    peerDependenciesMeta:
-      yaml-to-momoa:
-        optional: true
-
-  '@terrazzo/parser@2.11.1':
-    resolution: {integrity: sha512-vZbwu6vX0Q0Slp8lt2rPh4r/PBbFjTb/MUZQuixpJvlPVilDRcSnlEIJaHL7p7rtc/GbmbuIDvB7Z6OSis3cEA==}
-    peerDependencies:
-      yaml-to-momoa: 0.1.0
-    peerDependenciesMeta:
-      yaml-to-momoa:
-        optional: true
-
-  '@terrazzo/plugin-css@2.11.0':
-    resolution: {integrity: sha512-gi9jnSlWofQRZJir+hbt5BARbeBDOilVvkbwdEoW44FdQZNFgnSWFGTcYAEmrGVlO0pFkv726Z6h1gJIFlfJ2w==}
-    peerDependencies:
-      '@terrazzo/cli': ^2.11.0
-      '@terrazzo/parser': ^2.11.0
-
-  '@terrazzo/token-tools@2.11.0':
-    resolution: {integrity: sha512-IWb4P6MINxbYHgpP8ZKkCTBE/EUvwL+rll+KpHRsWOqSPndrH7WRZ5F9dmusfitm54fOCX05tvGALfgyE+8rmw==}
-
-  '@terrazzo/token-tools@2.11.1':
-    resolution: {integrity: sha512-07cFf0jBWnFhJjNJKWdqxXW6uCtgARdATYOxOJjn3ILWtapfvuYo8Vxn3CfUuSGDjJAYd5i9Hp6FH1C33AXu3A==}
-
-  '@terrazzo/token-types@2.11.1':
-    resolution: {integrity: sha512-O/bzZAKuAchmsAQ30lC1yrIHJghI3VG4cQOOJXId9Y8/Gsn9SVQ865OzqhN9LkuU6X9TTUJ0G1OJ2qSzU02QYA==}
-
   '@tybys/wasm-util@0.11.3':
     resolution: {integrity: sha512-XH2aTATkLWMdOSvCl33Ntplqo75WQThGtsY1Qo7Fw7tMVh4HimC06fVYlZnErRZbBUNvmK5caxo3CZJxyHTsiQ==}
-
-  '@types/babel__code-frame@7.27.0':
-    resolution: {integrity: sha512-Dwlo+LrxDx/0SpfmJ/BKveHf7QXWvLBLc+x03l5sbzykj3oB9nHygCpSECF1a+s+QIxbghe+KHqC90vGtxLRAA==}
 
   '@types/babel__core@7.20.5':
     resolution: {integrity: sha512-qoQprZvz5wQFJwMDqeseRXWv3rqMvhgpbXFfVyWhbx9X47POIA6i/+dXefEmZKoAgOaTdaIgNSMqMIU61yRyzA==}
@@ -3359,9 +3308,6 @@ packages:
     resolution: {integrity: sha512-2QF/g9/zTaPDc3BjNcVTGoBbXBgYfMTTceLaYcFJ/W9kggFUkhxD/hMEeuLKbugyef9SqAx8cpgwlIP/jinUTA==}
     engines: {node: '>=4'}
 
-  dtcg-examples@1.1.3:
-    resolution: {integrity: sha512-FiVq10iLlEkHk4Nr2GabjulzPb5ioQQlAfX+EBrXRno7Tqlj4cNECzSDcyBLxrE+JKUddvtKQuOGskSktxoGrQ==}
-
   electron-to-chromium@1.5.518:
     resolution: {integrity: sha512-cxFDu0L6zmUM+dcVmAk9AbxsRN6rMIoL93bldEG6dgoSWl1SCV/VfZP0eNT49pR0me3F5VsCMak6Ilwd33FlOg==}
 
@@ -3398,16 +3344,6 @@ packages:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
 
-  escodegen@2.1.0:
-    resolution: {integrity: sha512-2NlIDTwUWJN0mRPQOdtQBzbUHvdGY2P1VXSyU83Q3xKxM7WHX2Ql8dKq782Q9TgQUNOLEzEYu9bzLNj1q88I5w==}
-    engines: {node: '>=6.0'}
-    hasBin: true
-
-  esprima@4.0.1:
-    resolution: {integrity: sha512-eGuFFw7Upda+g4p+QHvnW0RyTX/SVeJBDM/gCtMARO0cLuT2HcEKnTPvhjV6aGeqrCB/sbNop0Kszm0jsaWU4A==}
-    engines: {node: '>=4'}
-    hasBin: true
-
   esrap@2.4.2:
     resolution: {integrity: sha512-WpVZsWnSheHBy+fGrO/0duwnbe6ODZH1QyBbjupreSCJGojaBWRncrq+HVeIJ8eHQjEwSJg9hC4yPJyNVOrpqg==}
     peerDependencies:
@@ -3415,10 +3351,6 @@ packages:
     peerDependenciesMeta:
       '@typescript-eslint/types':
         optional: true
-
-  estraverse@5.3.0:
-    resolution: {integrity: sha512-MMdARuVEQziNTeJD8DgMqmhwR11BRQ/cBP+pLtYdSTnf3MIO8fFeiINEbX36ZdNlfU/7A9f3gUw49B3oQsvwBA==}
-    engines: {node: '>=4.0'}
 
   estree-util-attach-comments@3.0.0:
     resolution: {integrity: sha512-cKUwm/HUcTDsYh/9FgnuFqpfquUbwIqwKM26BVCGDPVgvaCl/nDCCjUfiLlx6lsEZ3Z4RFxNbOQ60pkaEwFxGw==}
@@ -3654,10 +3586,6 @@ packages:
     resolution: {integrity: sha512-+Pgi+vMuUNkJyExiMBt5IlFoMyKnr5zhJ4Uspz58WOhBF5QoIZkFyNHIbBAtHwzVAgk5RtndVNsDRN61/mmDqg==}
     engines: {node: '>=12'}
 
-  is-what@4.1.16:
-    resolution: {integrity: sha512-ZhMwEosbFJkA0YhFnNDgTM4ZxDRsS6HqTo7qsZM08fehyRYIYa0yHu5R6mgo1n/8MgaPBXiPimPD77baVFYg+A==}
-    engines: {node: '>=12.13'}
-
   isoformat@0.2.1:
     resolution: {integrity: sha512-tFLRAygk9NqrRPhJSnNGh7g7oaVWDwR0wKh/GM2LgmPa50Eg4UfyaCO4I8k6EqJHl1/uh2RAD6g06n5ygEnrjQ==}
 
@@ -3853,14 +3781,6 @@ packages:
   mdn-data@2.27.1:
     resolution: {integrity: sha512-9Yubnt3e8A0OKwxYSXyhLymGW4sCufcLG6VdiDdUGVkPhpqLxlvP5vl1983gQjJl3tqbrM731mjaZaP68AgosQ==}
 
-  merge-anything@5.1.7:
-    resolution: {integrity: sha512-eRtbOb1N5iyH0tkQDAoQ4Ipsp/5qSR79Dzrz8hEPxRX10RWWR/iQXdoKmBSRCThY1Fh5EhISDtpSc93fpxUniQ==}
-    engines: {node: '>=12.13'}
-
-  meriyah@7.4.7:
-    resolution: {integrity: sha512-J+ShbMI14TpgcAV1O+e4h9SYkOS7+4WKhufD4tjVe92aQKsxxLa+KTtypYVZSr0RKgpeL+npRRDBNZ8h8ZSjmw==}
-    engines: {node: '>=20.0.0'}
-
   micromark-core-commonmark@2.0.4:
     resolution: {integrity: sha512-wxEeE8v8XVvOrxn1TZj74qYhAtTQsSqufHVS3uNVyT1MupXxhyaHk8/9xDNPh9BmL77QNDgWTkZ3RsYHB2ry7w==}
 
@@ -3971,11 +3891,6 @@ packages:
 
   micromark@4.0.3:
     resolution: {integrity: sha512-oGYfQzHSG5dOMovQcJ3fyTmZlWAWpi0XA0sJwJs+i6OT88o1+Jtw/8z0CmdowSLxGhhFK89rQ/oXph/wN02PNw==}
-
-  mime@4.1.2:
-    resolution: {integrity: sha512-ikRzZ2RwbUVDyL9SsU0f2Phcmav4yq5r8faH5ZZKHtOZrMBLnrQOrj0uvqZ5R1uQnj+RO7Wcklw/lAf81mP9LQ==}
-    engines: {node: '>=16'}
-    hasBin: true
 
   minimatch@5.1.9:
     resolution: {integrity: sha512-7o1wEA2RyMP7Iu7GNba9vc0RWWGACJOCZBJX2GJWip0ikV+wcOsgVuY9uE8CPiyQhkGFSlhuSkZPavN7u1c2Fw==}
@@ -4117,13 +4032,13 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
-  playwright-core@1.66.0:
-    resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.66.0:
-    resolution: {integrity: sha512-GG19jftmeefQi14e+ovv4xQP+ZSZubqV7ZMcszvP27vE9Ke2SX/RlwmToHvq+IWCTZnidHuEWgdG3j8tqgwTfg==}
+  playwright@1.66.1:
+    resolution: {integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -4381,9 +4296,6 @@ packages:
   scheduler@0.28.0:
     resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
 
-  scule@1.3.0:
-    resolution: {integrity: sha512-6FtHJEvt+pVMIB9IBY+IcCJ6Z5f1iQnytgyfKMhDKgmzYG+TeH/wx1y3l27rshSbLiSanrR9ffZDrEsmjlQF2g==}
-
   semver@6.3.2:
     resolution: {integrity: sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==}
     hasBin: true
@@ -4422,10 +4334,6 @@ packages:
   source-map-js@1.3.0:
     resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
     engines: {node: '>=6.0.0'}
-
-  source-map@0.6.1:
-    resolution: {integrity: sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g==}
-    engines: {node: '>=0.10.0'}
 
   source-map@0.7.6:
     resolution: {integrity: sha512-i5uvt8C3ikiWeNZSVZNWcfZPItFQOsYTUAOkcUPGd8DqDy1uOUikjt5dG+uRlwyvR108Fb9DOd4GvXfT0N2/uQ==}
@@ -4757,9 +4665,6 @@ packages:
   webpack-virtual-modules@0.6.2:
     resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
 
-  wildcard-match@5.1.6:
-    resolution: {integrity: sha512-Dh5N543my42ynFsbT0v6iPpaqJt95MOK1n/lhojVTe/hS3gpP6e938bbzsfaS0goLlJbhEOCIJPe/Tc3hckoaQ==}
-
   xxhash-wasm@1.1.0:
     resolution: {integrity: sha512-147y/6YNh+tlp6nd/2pWq38i9h6mz/EuQ6njIrmW8D1BS5nCqs0P6DG+m6zTGnNz5I+uhZ0SHxBs9BsPrwcKDA==}
 
@@ -4768,9 +4673,6 @@ packages:
 
   yaml-ast-parser@0.0.43:
     resolution: {integrity: sha512-2PTINUwsRqSd+s8XxKaJWQlUuEMHJQyEuh2edBbW8KNJz0SJPwUSD2zRWqezFEdN7IzAgeuYHFUCF7o8zRdZ0A==}
-
-  yaml-to-momoa@0.1.0:
-    resolution: {integrity: sha512-CzD5oP0EA6gCXtKYKWbDRynil9BgCp4uuUtwId2TwLIL1fbggakx6vswuxY7u+EsX1GBwwzZxuWz/0ymAKBCZQ==}
 
   yaml@2.9.1:
     resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
@@ -5384,8 +5286,6 @@ snapshots:
       '@headless-tree/core': 1.8.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  '@humanwhocodes/momoa@3.3.17': {}
 
   '@ibm/plex-mono@2.5.0':
     dependencies:
@@ -6863,98 +6763,8 @@ snapshots:
 
   '@tanstack/virtual-core@3.22.5': {}
 
-  '@terrazzo/cli@2.11.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)':
-    dependencies:
-      '@clack/prompts': 1.9.1
-      '@humanwhocodes/momoa': 3.3.17
-      '@terrazzo/json-schema-tools': 0.3.0(@humanwhocodes/momoa@3.3.17)(yaml-to-momoa@0.1.0)
-      '@terrazzo/parser': 2.11.1(yaml-to-momoa@0.1.0)
-      '@terrazzo/token-tools': 2.11.1
-      chokidar: 5.0.0
-      dtcg-examples: 1.1.3
-      escodegen: 2.1.0
-      merge-anything: 5.1.7
-      meriyah: 7.4.7
-      mime: 4.1.2
-      package-manager-detector: 1.11.0
-      picocolors: 1.1.1
-      scule: 1.3.0
-      tsx: 4.23.18
-      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
-      yaml: 2.9.1
-      yaml-to-momoa: 0.1.0
-    transitivePeerDependencies:
-      - '@types/node'
-      - '@vitejs/devtools'
-      - esbuild
-      - jiti
-      - less
-      - sass
-      - sass-embedded
-      - stylus
-      - sugarss
-      - terser
-
-  '@terrazzo/json-schema-tools@0.3.0(@humanwhocodes/momoa@3.3.17)(yaml-to-momoa@0.1.0)':
-    dependencies:
-      '@humanwhocodes/momoa': 3.3.17
-    optionalDependencies:
-      yaml-to-momoa: 0.1.0
-
-  '@terrazzo/parser@2.11.0(yaml-to-momoa@0.1.0)':
-    dependencies:
-      '@humanwhocodes/momoa': 3.3.17
-      '@terrazzo/json-schema-tools': 0.3.0(@humanwhocodes/momoa@3.3.17)(yaml-to-momoa@0.1.0)
-      '@terrazzo/token-tools': 2.11.0
-      '@terrazzo/token-types': 2.11.1
-      '@types/babel__code-frame': 7.27.0
-      colorjs.io: 0.7.1
-      merge-anything: 5.1.7
-      picocolors: 1.1.1
-      scule: 1.3.0
-    optionalDependencies:
-      yaml-to-momoa: 0.1.0
-
-  '@terrazzo/parser@2.11.1(yaml-to-momoa@0.1.0)':
-    dependencies:
-      '@humanwhocodes/momoa': 3.3.17
-      '@terrazzo/json-schema-tools': 0.3.0(@humanwhocodes/momoa@3.3.17)(yaml-to-momoa@0.1.0)
-      '@terrazzo/token-tools': 2.11.1
-      '@terrazzo/token-types': 2.11.1
-      '@types/babel__code-frame': 7.27.0
-      colorjs.io: 0.7.1
-      merge-anything: 5.1.7
-      picocolors: 1.1.1
-      scule: 1.3.0
-    optionalDependencies:
-      yaml-to-momoa: 0.1.0
-
-  '@terrazzo/plugin-css@2.11.0(@terrazzo/cli@2.11.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0))(@terrazzo/parser@2.11.0(yaml-to-momoa@0.1.0))':
-    dependencies:
-      '@terrazzo/cli': 2.11.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)
-      '@terrazzo/parser': 2.11.0(yaml-to-momoa@0.1.0)
-      '@terrazzo/token-tools': 2.11.0
-
-  '@terrazzo/token-tools@2.11.0':
-    dependencies:
-      '@humanwhocodes/momoa': 3.3.17
-      '@terrazzo/token-types': 2.11.1
-      colorjs.io: 0.7.1
-      wildcard-match: 5.1.6
-
-  '@terrazzo/token-tools@2.11.1':
-    dependencies:
-      '@humanwhocodes/momoa': 3.3.17
-      '@terrazzo/token-types': 2.11.1
-      colorjs.io: 0.7.1
-      wildcard-match: 5.1.6
-
-  '@terrazzo/token-types@2.11.1': {}
-
   '@tybys/wasm-util@0.11.3':
     optional: true
-
-  '@types/babel__code-frame@7.27.0': {}
 
   '@types/babel__core@7.20.5':
     dependencies:
@@ -7572,8 +7382,6 @@ snapshots:
 
   dset@3.1.4: {}
 
-  dtcg-examples@1.1.3: {}
-
   electron-to-chromium@1.5.518: {}
 
   elkjs@0.12.2: {}
@@ -7631,23 +7439,11 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  escodegen@2.1.0:
-    dependencies:
-      esprima: 4.0.1
-      estraverse: 5.3.0
-      esutils: 2.0.3
-    optionalDependencies:
-      source-map: 0.6.1
-
-  esprima@4.0.1: {}
-
   esrap@2.4.2(@typescript-eslint/types@8.75.0):
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
     optionalDependencies:
       '@typescript-eslint/types': 8.75.0
-
-  estraverse@5.3.0: {}
 
   estree-util-attach-comments@3.0.0:
     dependencies:
@@ -7997,8 +7793,6 @@ snapshots:
 
   is-plain-obj@4.1.0: {}
 
-  is-what@4.1.16: {}
-
   isoformat@0.2.1: {}
 
   jiti@2.7.0:
@@ -8284,12 +8078,6 @@ snapshots:
 
   mdn-data@2.27.1: {}
 
-  merge-anything@5.1.7:
-    dependencies:
-      is-what: 4.1.16
-
-  meriyah@7.4.7: {}
-
   micromark-core-commonmark@2.0.4:
     dependencies:
       decode-named-character-reference: 1.3.0
@@ -8570,8 +8358,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mime@4.1.2: {}
-
   minimatch@5.1.9:
     dependencies:
       brace-expansion: 2.1.8
@@ -8772,11 +8558,11 @@ snapshots:
 
   picomatch@4.0.7: {}
 
-  playwright-core@1.66.0: {}
+  playwright-core@1.66.1: {}
 
-  playwright@1.66.0:
+  playwright@1.66.1:
     dependencies:
-      playwright-core: 1.66.0
+      playwright-core: 1.66.1
 
   pluralize@8.0.0: {}
 
@@ -9220,8 +9006,6 @@ snapshots:
 
   scheduler@0.28.0: {}
 
-  scule@1.3.0: {}
-
   semver@6.3.2: {}
 
   semver@7.8.6: {}
@@ -9281,9 +9065,6 @@ snapshots:
   smol-toml@1.9.1: {}
 
   source-map-js@1.3.0: {}
-
-  source-map@0.6.1:
-    optional: true
 
   source-map@0.7.6: {}
 
@@ -9364,6 +9145,7 @@ snapshots:
       esbuild: 0.28.2
     optionalDependencies:
       fsevents: 2.3.3
+    optional: true
 
   type-fest@4.41.0: {}
 
@@ -9549,18 +9331,11 @@ snapshots:
 
   webpack-virtual-modules@0.6.2: {}
 
-  wildcard-match@5.1.6: {}
-
   xxhash-wasm@1.1.0: {}
 
   yallist@3.1.1: {}
 
   yaml-ast-parser@0.0.43: {}
-
-  yaml-to-momoa@0.1.0:
-    dependencies:
-      '@humanwhocodes/momoa': 3.3.17
-      yaml: 2.9.1
 
   yaml@2.9.1: {}
 
