@@ -48,9 +48,9 @@ Run `bazel run //cmd/awerk-dev -- --help` for API and fault generation, package 
 
 ## Releases
 
-The release workflow builds and verifies a Linux AMD64 archive on pushes to `main` and on request. It uploads the archive as a GitHub Actions artifact. The archive contains `awerk`, `awerk-server`, `awerk-worker`, and `awerkup`. Use `awerk-release` to manage the metadata for each release. Until awerk has its own signing identity and trusted release feed, `awerkup` refuses remote updates.
+When release inputs change on `main`, the release workflow builds Linux and Windows AMD64 archives on Linux. A Windows runner checks the Windows archive and runs each program with `--version`. Manual runs build only Linux AMD64. GitHub Actions stores each archive as an artifact. Each contains `awerk`, `awerk-server`, `awerk-worker`, and `awerkup`. Use `awerk-release` to manage the metadata for each release. Until awerk has its own signing identity and trusted release feed, `awerkup` refuses remote updates.
 
-| Target | Current priority |
+| Target | Planned programs |
 | --- | --- |
 | macOS on Apple silicon | Server and worker |
 | Linux AMD64 | Server and worker |
